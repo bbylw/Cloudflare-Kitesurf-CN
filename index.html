@@ -1,869 +1,1705 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Kitesurf — 为 AI 智能体而生的浏览器 | Cloudflare Browser Run</title>
-<meta name="description" content="Kitesurf 是 Cloudflare 全新推出的无状态、可高度扩展的浏览器，完全运行在 Workers 之上，专为 AI 智能体打造。相比 Chromium，在截图与 HTML 提取等常见任务上，CPU 与内存消耗降低 3–7 倍，已通过 235,000+ 项 Web Platform Tests。" />
-<meta name="keywords" content="Kitesurf, Cloudflare, Browser Run, AI 智能体, 无头浏览器, Workers, CDP, Puppeteer, Playwright, Blitz, Stylo" />
-<meta property="og:title" content="Kitesurf — 为 AI 智能体而生的浏览器" />
-<meta property="og:description" content="完全运行在 Cloudflare Workers 之上的无状态浏览器，为 AI 智能体优化。CPU 与内存消耗比 Chromium 低 3–7 倍。" />
-<meta property="og:type" content="website" />
-<meta property="og:locale" content="zh_CN" />
-<meta name="twitter:card" content="summary" />
-<meta name="twitter:title" content="Kitesurf — 为 AI 智能体而生的浏览器" />
-<meta name="twitter:description" content="完全运行在 Cloudflare Workers 之上的无状态浏览器，为 AI 智能体优化。CPU 与内存消耗比 Chromium 低 3–7 倍。" />
-<meta name="theme-color" content="#0b0d10" />
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23f6821f'/%3E%3Cpath d='M6 18c1.8-1.8 3.6-1.8 5.4 0M12 18 18 6 6 10l6 8Z' fill='none' stroke='%23111' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
-<script>document.documentElement.classList.add('js');</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css" />
-<noscript>
-  <style>
-    .reveal { opacity: 1 !important; transform: none !important; }
-    .std-cell .bar { width: 100% !important; }
-    .tab-pane { display: block !important; }
-    .mobile-menu { display: none !important; }
-  </style>
-</noscript>
-</head>
-<body>
-<div class="aurora" aria-hidden="true"></div>
-<div class="grid-overlay" aria-hidden="true"></div>
-<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kitesurf — 运行在 Cloudflare Workers 上的开源浏览器引擎</title>
+    <meta
+      name="description"
+      content="Kitesurf 是 Cloudflare 开源的实验性浏览器引擎，完全运行在 Workers 之上，为 AI 智能体打造。用 CDP 驱动 Puppeteer、Playwright 与 Chrome DevTools，推理页面并输出截图或 PDF；可在 Browser Run 中免费 Beta 使用，也可自行部署到你的账户或 Docker。相比 Chromium，CPU 与内存消耗降低 3–7 倍，已通过 235,000+ 项 Web Platform Tests。"
+    />
+    <meta
+      name="keywords"
+      content="Kitesurf, Cloudflare, 浏览器引擎, AI 智能体, Workers, CDP, Puppeteer, Playwright, Browser Run, Dynamic Workers, Blitz, Stylo, Boa, Rust, Wasm, Bazel, Docker"
+    />
+    <meta property="og:title" content="Kitesurf — 运行在 Cloudflare Workers 上的开源浏览器引擎" />
+    <meta
+      property="og:description"
+      content="Cloudflare 开源的实验性浏览器引擎，完全运行在 Workers 之上，为 AI 智能体优化。CPU 与内存消耗比 Chromium 低 3–7 倍；支持 Browser Run 免费 Beta 与自托管部署。"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Kitesurf — 运行在 Cloudflare Workers 上的开源浏览器引擎" />
+    <meta
+      name="twitter:description"
+      content="Cloudflare 开源的实验性浏览器引擎，完全运行在 Workers 之上，为 AI 智能体优化。CPU 与内存消耗比 Chromium 低 3–7 倍。"
+    />
+    <meta name="theme-color" content="#0b0d10" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      document.documentElement.classList.add("js");
+    </script>
+    <noscript>
+      <style>
+        .reveal {
+          opacity: 1 !important;
+          transform: none !important;
+        }
+        .std-cell .bar {
+          width: 100% !important;
+        }
+        .tab-pane {
+          display: block !important;
+        }
+        .mobile-menu {
+          display: none !important;
+        }
+      </style>
+    </noscript>
+  </head>
+  <body>
+    <div class="aurora" aria-hidden="true"></div>
+    <div class="grid-overlay" aria-hidden="true"></div>
+    <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
-<!-- ══════════ NAV ══════════ -->
-<header class="nav" id="nav">
-  <div class="container nav-inner">
-    <a href="#top" class="logo">
-      <div class="logo-mark">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 21c3-3 6-3 9 0M12 21 21 3 3 9l9 12Z"/>
-        </svg>
-      </div>
-      <span>Kitesurf</span>
-    </a>
-    <nav aria-label="主导航">
-      <ul>
-        <li><a href="#why">为什么</a></li>
-        <li><a href="#philosophy">设计哲学</a></li>
-        <li><a href="#architecture">架构</a></li>
-        <li><a href="#stack">技术栈</a></li>
-        <li><a href="#compare">性能</a></li>
-        <li><a href="#standards">标准兼容</a></li>
-        <li><a href="#usecase">场景</a></li>
-        <li><a href="#docs">上手</a></li>
-        <li><a href="#faq">FAQ</a></li>
-      </ul>
-    </nav>
-    <div class="nav-actions">
-      <a href="#docs" class="cta">立即试用</a>
-      <button class="menu-toggle" id="menuToggle" aria-label="打开菜单" aria-expanded="false">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-      </button>
-    </div>
-  </div>
-  <div class="mobile-menu" id="mobileMenu">
-    <a href="#why">为什么需要 Kitesurf</a>
-    <a href="#philosophy">设计哲学</a>
-    <a href="#architecture">架构剖析</a>
-    <a href="#stack">技术栈</a>
-    <a href="#compare">性能对比</a>
-    <a href="#standards">标准兼容</a>
-    <a href="#usecase">使用场景</a>
-    <a href="#docs">代码示例</a>
-    <a href="#faq">常见问题</a>
-  </div>
-</header>
-
-<main id="top">
-  <!-- ══════════ HERO ══════════ -->
-  <section class="hero">
-    <div class="container">
-      <div class="badge reveal"><span class="dot"></span>公测中 · 在 Browser Run 中免费使用</div>
-      <h1 class="reveal">
-        为 AI 智能体<br />
-        <span class="gradient">重新发明浏览器</span>
-      </h1>
-      <p class="lead reveal">
-        Kitesurf 是 Cloudflare 全新推出的<strong>无状态、可高度扩展</strong>的浏览器，
-        完全运行在 Workers 之上。它不再运送整个桌面浏览器引擎，
-        而是专注于对智能体真正重要的事情——<strong>token 数量、上下文窗口、扩展性、性能与成本</strong>，
-        并主动舍弃只有人类才需要的特性：标签页、主题、扩展程序、像素级完美渲染。
-      </p>
-      <div class="hero-actions reveal">
-        <a class="cta cta-lg" href="#docs">
-          查看代码示例
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    <!-- ══════════ NAV ══════════ -->
+    <header class="nav" id="nav">
+      <div class="container nav-inner">
+        <a href="#top" class="logo">
+          <div class="logo-mark">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M3 21c3-3 6-3 9 0M12 21 21 3 3 9l9 12Z" />
+            </svg>
+          </div>
+          <span>Kitesurf</span>
         </a>
-        <a class="btn-ghost cta-lg" href="#architecture">了解架构原理</a>
-      </div>
-
-      <div class="metrics reveal">
-        <div class="metric">
-          <div class="num" data-count="3.8" data-suffix="×">3.8×</div>
-          <div class="lbl">CPU 消耗更低</div>
-          <div class="sub">HTML 提取任务</div>
-        </div>
-        <div class="metric">
-          <div class="num" data-count="7.0" data-suffix="×">7.0×</div>
-          <div class="lbl">内存消耗更低</div>
-          <div class="sub">HTML 提取任务</div>
-        </div>
-        <div class="metric">
-          <div class="num" data-count="235" data-suffix="K+">235K+</div>
-          <div class="lbl">WPT 子测试通过</div>
-          <div class="sub">每周新增数百项</div>
-        </div>
-        <div class="metric">
-          <div class="num" data-count="12" data-suffix=" 周">12 周</div>
-          <div class="lbl">从零到发布</div>
-          <div class="sub">完整浏览器引擎</div>
-        </div>
-      </div>
-
-      <div class="hero-quote reveal">
-        <svg class="quote-icon" width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M9.5 4C6 4 4 7 4 10.5V20h7v-9H7c0-2 1-3.5 2.5-3.5V4Zm10 0C16 4 14 7 14 10.5V20h7v-9h-4c0-2 1-3.5 2.5-3.5V4Z"/></svg>
-        <p>
-          我们应该为每一个智能体提供一个在「对 AI 模型重要的事情」上表现卓越的浏览器，
-          即使这意味着在「只对人类有用的东西」上做到极简。
-        </p>
-        <cite>— Cloudflare 工程团队</cite>
-      </div>
-    </div>
-  </section>
-
-  <!-- ══════════ WHY ══════════ -->
-  <section id="why" class="section-alt">
-    <div class="container">
-      <div class="section-head reveal">
-        <div class="kicker">问题所在</div>
-        <h2>浏览器引擎是为人类而生的，<br />智能体需要的是另一种东西</h2>
-        <p>
-          Browser Run 作为 Cloudflare 的无头浏览器自动化 API 产品，随着 AI 的兴起迎来了爆发式增长。
-          智能体需要浏览器才能完成大量任务——在很多场景下，没有浏览器它们根本无法成功。
-        </p>
-      </div>
-
-      <div class="problem-grid">
-        <div class="problem-card reveal">
-          <div class="problem-num">01</div>
-          <h3>为错误的用户优化</h3>
-          <p>
-            像 Chromium 这样的浏览器引擎是<strong>为人类设计的，不是为智能体设计的</strong>。
-            它们携带了大量 AI 模型根本不需要的开销：标签页管理、主题系统、扩展程序框架、
-            无障碍树、动画合成器、像素级完美的排版微调……这些都是给眼睛看的，不是给模型读的。
-          </p>
-        </div>
-        <div class="problem-card reveal">
-          <div class="problem-num">02</div>
-          <h3>成本高到无法普及</h3>
-          <p>
-            它们消耗的内存与算力如此之大，以至于<strong>为每个智能体提供独立实例的成本高到不可承受</strong>。
-            单次截图任务，Chromium 需要 271 MiB 内存；HTML 提取需要 273.7 MiB。
-            当你要并发运行成千上万个智能体会话时，这个数字会直接决定你的商业模式是否成立。
-          </p>
-        </div>
-        <div class="problem-card reveal">
-          <div class="problem-num">03</div>
-          <h3>把 Web 锁在门外</h3>
-          <p>
-            这种成本结构导致<strong>互联网的大部分内容只对最昂贵、参数化知识最丰富的 AI 模型开放</strong>，
-            而把大量其他智能体应用完全锁在门外。一个小型的、专用的智能体本该能访问网页，
-            但浏览器的成本让它连门都进不去。
-          </p>
-        </div>
-      </div>
-
-      <div class="timeline-box reveal">
-        <div class="timeline-label">决策时刻</div>
-        <p>
-          面对这些认知，Cloudflare 团队在 <strong>12 周前</strong>再一次问出了那个问题：
-          「我们应该自己造一个浏览器吗？」
-          这一次，答案是<strong class="highlight">一致同意：应该！</strong>
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <!-- ══════════ PHILOSOPHY ══════════ -->
-  <section id="philosophy">
-    <div class="container">
-      <div class="section-head reveal">
-        <div class="kicker">设计哲学</div>
-        <h2>能无状态的地方，就应该无状态</h2>
-        <p>Kitesurf 的每一个架构决策，都可以追溯到一条核心原则。</p>
-      </div>
-
-      <div class="philosophy-main reveal">
-        <div class="philosophy-quote">
-          <h3>状态是让失败变得昂贵的东西</h3>
-          <p>
-            如果没有任何东西需要重建，那么从崩溃中恢复就只是「启动一个新的，然后重放请求」而已。
-            无状态组件天然是<strong>可丢弃的</strong>，也天然是<strong>并行的</strong>：
-            它一卡住你就可以立刻杀掉它，你可以同时跑一千个，
-            你可以按需求量调整它们的规模，而不是维持一堆预热的实例。
-          </p>
-          <p>
-            这与自动化场景完美契合——负载是<strong>爆发式到来</strong>的，
-            而最经济的做法就是启动一份「只按实际用量计费、用完即消失」的工作。
-            简而言之：<strong class="highlight">任何组件只要能做到无状态，就应该做到无状态。</strong>
-          </p>
-        </div>
-      </div>
-
-      <div class="principles">
-        <div class="principle reveal">
-          <div class="p-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
-          </div>
-          <div>
-            <h4>用完即弃</h4>
-            <p>每个 Isolate 廉价且可抛弃，失败的 RPC 调用可以安全地终止并重启，无需担心状态污染。</p>
-          </div>
-        </div>
-        <div class="principle reveal">
-          <div class="p-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/></svg>
-          </div>
-          <div>
-            <h4>天然并行</h4>
-            <p>没有共享状态意味着没有锁竞争，同时运行上千个渲染会话不会互相干扰。</p>
-          </div>
-        </div>
-        <div class="principle reveal">
-          <div class="p-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 12 4-4 4 4 4-8 6 12"/></svg>
-          </div>
-          <div>
-            <h4>按需伸缩</h4>
-            <p>不需要维护温热的浏览器池，规模完全跟随实际请求量，爆发式负载零预热成本。</p>
-          </div>
-        </div>
-        <div class="principle reveal">
-          <div class="p-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 6v6c0 5 3.4 9.3 8 10 4.6-.7 8-5 8-10V6l-8-4Z"/><path d="m9 12 2 2 4-4"/></svg>
-          </div>
-          <div>
-            <h4>自包含且可重试</h4>
-            <p>每次渲染请求都是自包含的原子操作，天然支持重试而不会产生副作用。</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ══════════ FEATURES ══════════ -->
-  <section id="features" class="section-alt">
-    <div class="container">
-      <div class="section-head reveal">
-        <div class="kicker">核心特性</div>
-        <h2>为智能体而优化的每一处细节</h2>
-        <p>Kitesurf 不是一个精简版的 Chromium，而是从第一性原理出发、为一类全新用户重新设计的浏览器。</p>
-      </div>
-
-      <div class="features">
-        <article class="card reveal">
-          <div class="icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-          </div>
-          <h3>极致轻量</h3>
-          <p>
-            在截图与 HTML 提取等常见智能体任务上，CPU 消耗降低 <strong>3.1–3.8 倍</strong>，
-            内存消耗降低 <strong>4.7–7.0 倍</strong>。这意味着相同的预算下可以运行更多会话。
-          </p>
-        </article>
-
-        <article class="card reveal">
-          <div class="icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 9h6v6H9z"/></svg>
-          </div>
-          <h3>完全无状态</h3>
-          <p>
-            除了保存会话状态的 Engine 组件，<strong>其他所有组件都是无状态的</strong>。
-            为短促的、AI 驱动的爆发式负载而生，任务结束即刻消失。
-          </p>
-        </article>
-
-        <article class="card reveal">
-          <div class="icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="m9 12 2 2 4-4"/></svg>
-          </div>
-          <h3>CDP 协议兼容</h3>
-          <p>
-            完整支持 Chrome DevTools Protocol 的 WebSocket 与 HTTP REST API。
-            现有的 <strong>Puppeteer、Playwright、chrome-remote-interface</strong>，
-            甚至真实的 Chrome DevTools 前端，指向 Kitesurf 就能直接工作。
-          </p>
-        </article>
-
-        <article class="card reveal">
-          <div class="icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-          </div>
-          <h3>全球边缘原生</h3>
-          <p>
-            依托 Cloudflare Workers 平台运行，天然具备<strong>全球分布、自动扩展、就近执行</strong>能力，
-            无需管理任何基础设施。
-          </p>
-        </article>
-
-        <article class="card reveal">
-          <div class="icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v-6M6 20V10M18 20V4"/></svg>
-          </div>
-          <h3>严格标准合规</h3>
-          <p>
-            通过 Web Platform Tests 中<strong>超过 23.5 万个子测试</strong>，
-            DOM 97%、HTML 96%、Selection 99%、Encoding 99%，且每周新增数百项通过测试。
-          </p>
-        </article>
-
-        <article class="card reveal">
-          <div class="icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"/></svg>
-          </div>
-          <h3>Quick Actions 就绪</h3>
-          <p>
-            与 Browser Run 的一次性动作无缝集成——<strong>截图、生成 PDF、HTML 提取</strong>，
-            一个 HTTP 请求即可完成，无需管理浏览器生命周期。
-          </p>
-        </article>
-
-        <article class="card reveal">
-          <div class="icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 6v6c0 5 3.4 9.3 8 10 4.6-.7 8-5 8-10V6l-8-4Z"/></svg>
-          </div>
-          <h3>纵深防御沙箱</h3>
-          <p>
-            所有网络出口都被收敛到唯一的 <strong>SandboxOutbound</strong> Worker，
-            由 Dynamic Workers 强制执行——其他任何组件都无法直接触碰网络。
-          </p>
-        </article>
-
-        <article class="card reveal">
-          <div class="icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>
-          </div>
-          <h3>Rust 驱动的引擎</h3>
-          <p>
-            HTML 与 CSS 解析基于 <strong>Blitz</strong> 模块化渲染引擎与
-            <strong>Stylo</strong>（Firefox 的高性能 CSS 引擎），均由 Rust 编写。
-          </p>
-        </article>
-
-        <article class="card reveal">
-          <div class="icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v6m0 10v6M4.2 4.2l4.3 4.3m7 7 4.3 4.3M1 12h6m10 0h6M4.2 19.8l4.3-4.3m7-7 4.3-4.3"/></svg>
-          </div>
-          <h3>免费公测</h3>
-          <p>
-            beta 阶段在 Browser Run 中<strong>完全免费使用</strong>。
-            只需在端点加上 <code>browser=kitesurf</code> 参数即可切换。
-          </p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- ══════════ ARCHITECTURE ══════════ -->
-  <section id="architecture">
-    <div class="container">
-      <div class="section-head reveal">
-        <div class="kicker">架构深度剖析</div>
-        <h2>一个请求的完整生命周期</h2>
-        <p>
-          Kitesurf 由四个关键组件构成：<strong>SandboxOutbound</strong>（网络出口）、
-          <strong>Engine</strong>（协议与会话）、<strong>PageScript</strong>（解析与执行）、
-          <strong>PageRenderer</strong>（栅格化）。它们通过 Workers 内置的 RPC 系统协同工作。
-        </p>
-      </div>
-
-      <!-- Flow diagram -->
-      <div class="flow reveal">
-        <div class="flow-node">
-          <div class="flow-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01"/></svg>
-          </div>
-          <div class="flow-label">客户端</div>
-          <div class="flow-desc">Puppeteer / Playwright / MCP</div>
-        </div>
-        <div class="flow-arrow">
-          <svg width="24" height="14" viewBox="0 0 24 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 7h20M17 3l4 4-4 4"/></svg>
-          <span>CDP</span>
-        </div>
-        <div class="flow-node accent">
-          <div class="flow-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg>
-          </div>
-          <div class="flow-label">Engine</div>
-          <div class="flow-desc">唯一公网组件 · 持有会话状态</div>
-        </div>
-        <div class="flow-arrow">
-          <svg width="24" height="14" viewBox="0 0 24 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 7h20M17 3l4 4-4 4"/></svg>
-          <span>RPC</span>
-        </div>
-        <div class="flow-node">
-          <div class="flow-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>
-          </div>
-          <div class="flow-label">PageScript</div>
-          <div class="flow-desc">HTML/CSS 解析 · JS 执行 · DOM</div>
-        </div>
-        <div class="flow-arrow">
-          <svg width="24" height="14" viewBox="0 0 24 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 7h20M17 3l4 4-4 4"/></svg>
-          <span>Scene</span>
-        </div>
-        <div class="flow-node">
-          <div class="flow-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>
-          </div>
-          <div class="flow-label">PageRenderer</div>
-          <div class="flow-desc">栅格化 → PNG / JPEG / PDF</div>
-        </div>
-      </div>
-
-      <!-- Component deep dives -->
-      <div class="components">
-        <article class="component reveal">
-          <div class="component-head">
-            <div class="component-tag">网络出口</div>
-            <h3>SandboxOutbound</h3>
-          </div>
-          <p class="component-lead">
-            要渲染一个不可信的网页，浏览器必须从互联网上抓取任意资产——图片、字体、CSS、JavaScript、Wasm 文件。
-            这是浏览器能做的<strong>最危险的操作之一</strong>。
-          </p>
-          <p>
-            Kitesurf 把这件事收敛到<strong>唯一一个组件</strong>：SandboxOutbound worker。
-            除它之外，任何组件都无法直接接触网络——这一约束由 <strong>Dynamic Workers</strong> 强制执行。
-            Engine 用它来引导页面（抓取主文档与脚本），PageScript 用它抓取其余一切：
-            样式表、图片、字体，以及页面自身发起的 <code>fetch()</code> 调用。
-          </p>
-          <ul class="component-list">
-            <li>强制执行 <strong>CORS</strong> 策略</li>
-            <li>注入符合浏览器形态的请求头</li>
-            <li>过滤响应内容</li>
-            <li>为每个页面维护<strong>独立的 Cookie Jar</strong></li>
-            <li>任何违反策略的请求直接返回 <code>403</code></li>
+        <nav aria-label="主导航">
+          <ul>
+            <li><a href="#why">为什么</a></li>
+            <li><a href="#architecture">架构</a></li>
+            <li><a href="#stack">技术栈</a></li>
+            <li><a href="#compare">性能</a></li>
+            <li><a href="#standards">标准</a></li>
+            <li><a href="#selfhost">自托管</a></li>
+            <li><a href="#packages">包</a></li>
+            <li><a href="#docs">上手</a></li>
+            <li><a href="#faq">FAQ</a></li>
           </ul>
-          <div class="component-note">
-            每个组件只获得它精确需要的网络权限，不多一分。
-          </div>
-        </article>
+        </nav>
+        <div class="nav-actions">
+          <a href="#docs" class="cta">立即上手</a>
+          <button class="menu-toggle" id="menuToggle" aria-label="打开菜单" aria-expanded="false">
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            >
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="mobile-menu" id="mobileMenu">
+        <a href="#why">为什么需要 Kitesurf</a>
+        <a href="#philosophy">设计哲学</a>
+        <a href="#architecture">架构剖析</a>
+        <a href="#stack">技术栈</a>
+        <a href="#compare">性能对比</a>
+        <a href="#standards">标准兼容</a>
+        <a href="#usecase">使用场景</a>
+        <a href="#selfhost">开源自托管</a>
+        <a href="#packages">包结构</a>
+        <a href="#docs">代码示例</a>
+        <a href="#faq">常见问题</a>
+      </div>
+    </header>
 
-        <article class="component reveal">
-          <div class="component-head">
-            <div class="component-tag">协议层</div>
-            <h3>Engine</h3>
+    <main id="top">
+      <!-- ══════════ HERO ══════════ -->
+      <section class="hero">
+        <div class="container">
+          <div class="badge reveal"><span class="dot"></span>已开源 · 实验性浏览器引擎</div>
+          <h1 class="reveal">
+            为 AI 智能体<br />
+            <span class="gradient">重新发明浏览器</span>
+          </h1>
+          <p class="lead reveal">
+            Kitesurf 是 Cloudflare <strong>开源</strong>的实验性浏览器引擎，完全运行在 Workers
+            之上。
+            它在隔离的 Worker 中解析 HTML、应用 CSS、执行页面 JavaScript 并渲染截图与 PDF——<strong
+              >无需 Chrome，也无需浏览器容器</strong
+            >。
+            它完整支持 Chrome DevTools Protocol（CDP），Puppeteer、Playwright 与 Chrome DevTools
+            都能直接连上；
+            既可在 Browser Run 中免费 Beta 使用，也能部署到你自己的账户或本地 Docker。
+          </p>
+          <div class="hero-actions reveal">
+            <a class="cta cta-lg" href="#docs">查看上手指南</a>
+            <a class="btn-ghost cta-lg" href="#architecture">了解架构原理</a>
           </div>
-          <p class="component-lead">
-            Engine 是 Kitesurf <strong>唯一面向公网的组件</strong>。
-            它处理 CDP WebSocket 与 HTTP REST API，提供一个用于内部测试的着陆页，
-            以及最重要的——<strong>存储每一个会话的状态</strong>。其他所有组件都是无状态的。
-          </p>
-          <p>
-            使用 CDP 带来的最大好处是<strong>客户端兼容性</strong>：
-            Puppeteer、Playwright、chrome-remote-interface，
-            以及真实的 Chrome DevTools 前端——把它们指向 Kitesurf，全都能直接工作。
-            这也正是 Browser Run 本身的工作方式。
-          </p>
-          <div class="component-note">
-            与名字给人的感觉相反，Engine 其实是 Kitesurf 中<strong>最简单</strong>的组件。
-          </div>
-        </article>
-
-        <article class="component reveal">
-          <div class="component-head">
-            <div class="component-tag">解析与执行</div>
-            <h3>PageScript</h3>
-          </div>
-          <p class="component-lead">
-            PageScript 展示了 Workers 新特性的威力——具体来说是 <strong>Dynamic Workers</strong>。
-            在这个特性出现之前，Kitesurf 根本不可能实现。
-          </p>
-          <p>
-            每一个新页面或跨进程 iframe（<strong>OOPIF</strong>）都会通过 Dynamic Workers
-            启动一个长生命周期的 PageScript isolate 来处理该页面会话，
-            其中包含一个干净的 <code>globalThis</code> 和 DOM <code>document</code> 对象。
-          </p>
-          <p>
-            随后，DOM 对象会被 HTML 文档解析结果与所有 JavaScript 脚本的执行结果填充。
-            HTML 与 CSS 的解析使用了 <strong>Blitz</strong>（模块化渲染引擎）的一部分，
-            以及 <strong>Stylo</strong>（Firefox 的高性能 CSS 解析器）——两者均由 Rust 编写。
-          </p>
-          <p>
-            对于每一个发现的 <code>&lt;script&gt;</code> 标签或 <code>.wasm</code> 文件，
-            JavaScript 与 WebAssembly 代码都在<strong>同一个 isolate 内</strong>执行。
+          <p class="hero-repo reveal">
+            <a href="https://github.com/cloudflare/kitesurf" target="_blank" rel="noopener"
+              >github.com/cloudflare/kitesurf</a
+            >
+            · Apache-2.0
           </p>
 
-          <div class="callout">
-            <div class="callout-title">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></svg>
-              那么 eval 怎么办？
+          <div class="metrics reveal">
+            <div class="metric">
+              <div class="num" data-count="3.8" data-suffix="×">3.8×</div>
+              <div class="lbl">CPU 消耗更低</div>
+              <div class="sub">HTML 提取任务</div>
             </div>
-            <p>
-              eval 更棘手：出于安全原因，Workers 目前仍<strong>不原生支持 eval</strong>。
-              也不能为它单独开一个 isolate——那样就访问不到 <code>globalThis</code> 了。
-            </p>
-            <p>
-              Cloudflare 的解决方案是使用 <strong>Boa JS</strong>——一个用 Rust 编写的 ECMAScript 引擎，
-              编译后在 Workers 上运行。这本质上是<em>在一个运行时之上再跑一个运行时</em>，
-              听起来不够优雅，确实也不优雅，但它足以应付代码中偶尔出现的 eval。
-              等 Workers 原生支持 eval 落地后，团队会迁移离开 Boa。
-            </p>
-          </div>
-        </article>
-
-        <article class="component reveal">
-          <div class="component-head">
-            <div class="component-tag">栅格化</div>
-            <h3>PageRenderer</h3>
-          </div>
-          <p class="component-lead">
-            这个组件的职责是<strong>从计算好的页面对象生成真实的像素</strong>。
-          </p>
-          <p>
-            PageRenderer 与 Engine Worker 以循环方式协作。每当引擎需要一帧画面时，
-            PageRenderer 从 PageScript 获取页面对象（也称为 <strong>scene / 场景</strong>），
-            从 Static Assets 抓取内部字体与图片，把一切<strong>栅格化进一个图像缓冲区</strong>，
-            然后以客户端可以直接展示的格式（JPEG / PNG / PDF）把缓冲区返回给引擎。
-          </p>
-          <p>
-            这里的很大一部分魔法由另一个 Blitz 模块 <strong>blitz-paint</strong> 完成，
-            它又依赖 <strong>Parley</strong> 来把字符整形成字形（glyph）、选择字体、以及断行。
-          </p>
-
-          <div class="callout accent">
-            <div class="callout-title">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m8 6 4-4 4 4M12 2v14M6 16v4a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-4"/></svg>
-              Workers 内置 RPC：同一个应用，多个 isolate
+            <div class="metric">
+              <div class="num" data-count="7.0" data-suffix="×">7.0×</div>
+              <div class="lbl">内存消耗更低</div>
+              <div class="sub">HTML 提取任务</div>
             </div>
+            <div class="metric">
+              <div class="num" data-count="235" data-suffix="K+">235K+</div>
+              <div class="lbl">WPT 子测试通过</div>
+              <div class="sub">每周新增数百项</div>
+            </div>
+            <div class="metric">
+              <div class="num" data-count="12" data-suffix=" 周">12 周</div>
+              <div class="lbl">从零到发布</div>
+              <div class="sub">从首个提交到公开</div>
+            </div>
+          </div>
+
+          <div class="hero-quote reveal">
+            <svg class="quote-icon" width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M9.5 4C6 4 4 7 4 10.5V20h7v-9H7c0-2 1-3.5 2.5-3.5V4Zm10 0C16 4 14 7 14 10.5V20h7v-9h-4c0-2 1-3.5 2.5-3.5V4Z"
+              />
+            </svg>
             <p>
-              Cloudflare Workers 内置了一套 RPC 系统，允许你调用其他 Worker 的方法、
-              在它们之间传递对象、以及调用这些对象上的方法。
-              <strong>你不需要关心 API schema、类型或鉴权</strong>——
-              直接 <code>remoteFunction(...params)</code> 就能工作。
-              你既享受了远端 Worker 的隔离性与资源，又没有失去用 JavaScript 在本地访问所有函数的便利。
+              我们应该为每一个智能体提供一个在「对 AI 模型重要的事情」上表现卓越的浏览器，
+              即使这意味着在「只对人类有用的东西」上做到极简。
+            </p>
+            <cite>— Cloudflare 工程团队</cite>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════ WHY ══════════ -->
+      <section id="why" class="section-alt">
+        <div class="container">
+          <div class="section-head reveal">
+            <div class="kicker">问题所在</div>
+            <h2>浏览器引擎是为人类而生的，<br />智能体需要的是另一种东西</h2>
+            <p>
+              Browser Run 作为 Cloudflare 的无头浏览器自动化 API，随着 AI 的兴起迎来了爆发式增长。
+              智能体需要浏览器才能完成大量任务——在许多场景下，没有浏览器它们根本无法成功；而浏览器的成本与规模，又决定了智能体应用能否真正普及。
+            </p>
+          </div>
+
+          <div class="problem-grid">
+            <div class="problem-card reveal">
+              <div class="problem-num">01</div>
+              <h3>为错误的用户优化</h3>
+              <p>
+                像 Chromium 这样的浏览器引擎是<strong>为人类设计的，不是为智能体设计的</strong>。
+                它们携带了大量 AI 模型根本不需要的开销：标签页管理、主题系统、扩展程序框架、
+                无障碍树、动画合成器、像素级完美的排版微调……这些都是给眼睛看的，不是给模型读的。
+              </p>
+            </div>
+            <div class="problem-card reveal">
+              <div class="problem-num">02</div>
+              <h3>成本高到无法普及</h3>
+              <p>
+                它们消耗的内存与算力如此之大，以至于<strong>为每个智能体提供独立实例的成本高到不可承受</strong>。
+                单次截图任务，Chromium 需要 271 MiB 内存；HTML 提取需要 273.7 MiB。
+                当你要并发运行成千上万个智能体会话时，这个数字会直接决定你的商业模式是否成立。
+              </p>
+            </div>
+            <div class="problem-card reveal">
+              <div class="problem-num">03</div>
+              <h3>把 Web 锁在门外</h3>
+              <p>
+                这种成本结构导致<strong
+                  >互联网的大部分内容只对最昂贵、参数化知识最丰富的 AI 模型开放</strong
+                >，
+                而把大量其他智能体应用完全锁在门外。一个小型的、专用的智能体本该能访问网页，
+                但浏览器的成本让它连门都进不去。
+              </p>
+            </div>
+          </div>
+
+          <div class="timeline-box reveal">
+            <div class="timeline-label">决策时刻</div>
+            <p>
+              面对这些认知，Cloudflare 团队在 2026 年 5 月写下第一行代码，并在
+              <strong>12 周后</strong> 把 Kitesurf 带进了 Browser Run：
+              「我们应该自己造一个浏览器吗？」这一次，答案是<strong class="highlight"
+                >一致同意：应该！</strong
+              >
             </p>
             <p>
-              Kitesurf 正是使用这套 RPC 系统：Engine Worker 通过<strong>一次单独的调用</strong>
-              向 PageRenderer Worker 发起 <code>renderFrame()</code>，并得到一张 PNG 作为结果。
-              由于渲染器不持有任何页面状态（只有一个可丢弃的缓存），
-              引擎可以在任何失败或卡住的 RPC 调用上<strong>安全地杀掉并重启它</strong>——
-              这让每次渲染请求都是自包含的、可重试的，而它的 isolate 廉价且用完即弃。
+              如今引擎已以 <strong>Apache-2.0</strong> 开源：<a
+                href="https://github.com/cloudflare/kitesurf"
+                target="_blank"
+                rel="noopener"
+                >github.com/cloudflare/kitesurf</a
+              >
+              包含从 Engine、PageScript、PageRenderer 到原生终端客户端的完整实现；Browser Run
+              中的托管版本则继续以
+              <code>browser=kitesurf</code> 免费 Beta 开放。
             </p>
           </div>
-        </article>
-      </div>
-    </div>
-  </section>
+        </div>
+      </section>
 
-  <!-- ══════════ TECH STACK ══════════ -->
-  <section id="stack" class="section-alt">
-    <div class="container">
-      <div class="section-head reveal">
-        <div class="kicker">技术栈</div>
-        <h2>站在 Rust 生态的肩膀上</h2>
-        <p>Kitesurf 并非从零重写一切，而是精心挑选并组合了一批高质量的开源组件。</p>
-      </div>
+      <!-- ══════════ PHILOSOPHY ══════════ -->
+      <section id="philosophy">
+        <div class="container">
+          <div class="section-head reveal">
+            <div class="kicker">设计哲学</div>
+            <h2>能无状态的地方，就应该无状态</h2>
+            <p>Kitesurf 的每一个架构决策，都可以追溯到一条核心原则。</p>
+          </div>
 
-      <div class="stack-grid">
-        <div class="stack-item reveal">
-          <div class="stack-name">Blitz</div>
-          <div class="stack-role">模块化渲染引擎</div>
-          <p>提供 HTML 解析与布局能力的 Rust 渲染引擎，Kitesurf 使用了其中的部分模块。</p>
-        </div>
-        <div class="stack-item reveal">
-          <div class="stack-name">Stylo</div>
-          <div class="stack-role">CSS 解析与样式计算</div>
-          <p>Firefox 使用的高性能 CSS 引擎，同样由 Rust 编写，负责样式解析与级联计算。</p>
-        </div>
-        <div class="stack-item reveal">
-          <div class="stack-name">blitz-paint</div>
-          <div class="stack-role">绘制与栅格化</div>
-          <p>Blitz 的绘制模块，负责把场景对象转换为图像缓冲区中的实际像素。</p>
-        </div>
-        <div class="stack-item reveal">
-          <div class="stack-name">Parley</div>
-          <div class="stack-role">文本整形与排版</div>
-          <p>负责把字符整形成字形（glyph）、选择合适的字体，以及处理文本断行。</p>
-        </div>
-        <div class="stack-item reveal">
-          <div class="stack-name">Boa JS</div>
-          <div class="stack-role">eval 的 ECMAScript 引擎</div>
-          <p>用 Rust 编写的 JS 引擎，编译后在 Workers 上运行，专门用于处理 eval 调用。</p>
-        </div>
-        <div class="stack-item reveal">
-          <div class="stack-name">Workers RPC</div>
-          <div class="stack-role">组件间通信</div>
-          <p>Cloudflare Workers 内置的 RPC 系统，无需 schema 与鉴权即可跨 isolate 调用。</p>
-        </div>
-        <div class="stack-item reveal">
-          <div class="stack-name">Dynamic Workers</div>
-          <div class="stack-role">动态 isolate 编排</div>
-          <p>让 Kitesurf 能够按需为每个页面/OOPIF 启动隔离的 PageScript isolate。</p>
-        </div>
-        <div class="stack-item reveal">
-          <div class="stack-name">CDP</div>
-          <div class="stack-role">对外协议</div>
-          <p>Chrome DevTools Protocol，保证与现有浏览器自动化生态的完全兼容。</p>
-        </div>
-      </div>
-    </div>
-  </section>
+          <div class="philosophy-main reveal">
+            <div class="philosophy-quote">
+              <h3>状态是让失败变得昂贵的东西</h3>
+              <p>
+                如果没有任何东西需要重建，那么从崩溃中恢复就只是「启动一个新的，然后重放请求」而已。
+                无状态组件天然是<strong>可丢弃的</strong>，也天然是<strong>并行的</strong>：
+                它一卡住你就可以立刻杀掉它，你可以同时跑一千个，
+                你可以按需求量调整它们的规模，而不是维持一堆预热的实例。
+              </p>
+              <p>
+                这与自动化场景完美契合——负载是<strong>爆发式到来</strong>的，
+                而最经济的做法就是启动一份「只按实际用量计费、用完即消失」的工作。
+                简而言之：<strong class="highlight"
+                  >任何组件只要能做到无状态，就应该做到无状态。</strong
+                >
+              </p>
+            </div>
+          </div>
 
-  <!-- ══════════ COMPARISON ══════════ -->
-  <section id="compare">
-    <div class="container">
-      <div class="section-head reveal">
-        <div class="kicker">与 Chromium 的对比</div>
-        <h2>赢在账单，输在墙钟</h2>
-        <p>
-          下表基于 14 个 URL 语料库上 5 次 Browser Run Quick Action 运行的<strong>中位数</strong>，
-          比较 Chromium（热池）与 Kitesurf 在相同任务下的表现。
-        </p>
-      </div>
-
-      <div class="compare-wrap reveal">
-        <div class="table-scroll">
-          <table class="compare">
-            <thead>
-              <tr>
-                <th>指标</th>
-                <th>Kitesurf</th>
-                <th>Chromium（热池）</th>
-                <th>Kitesurf 相对表现</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td class="metric-name"><span class="tag-cpu">CPU</span>截图</td>
-                <td class="kitesurf">380 ms</td>
-                <td class="chromium">1,173 ms</td>
-                <td class="delta win"><span class="pill"><span class="arrow">↓</span>CPU 消耗降低 3.1×</span></td>
-              </tr>
-              <tr>
-                <td class="metric-name"><span class="tag-cpu">CPU</span>HTML 提取</td>
-                <td class="kitesurf">229 ms</td>
-                <td class="chromium">877 ms</td>
-                <td class="delta win"><span class="pill"><span class="arrow">↓</span>CPU 消耗降低 3.8×</span></td>
-              </tr>
-              <tr>
-                <td class="metric-name"><span class="tag-mem">内存</span>截图</td>
-                <td class="kitesurf">57.8 MiB</td>
-                <td class="chromium">271.0 MiB</td>
-                <td class="delta win"><span class="pill"><span class="arrow">↓</span>内存消耗降低 4.7×</span></td>
-              </tr>
-              <tr>
-                <td class="metric-name"><span class="tag-mem">内存</span>HTML 提取</td>
-                <td class="kitesurf">39.4 MiB</td>
-                <td class="chromium">273.7 MiB</td>
-                <td class="delta win"><span class="pill"><span class="arrow">↓</span>内存消耗降低 7.0×</span></td>
-              </tr>
-              <tr>
-                <td class="metric-name"><span class="tag-time">时间</span>截图墙钟</td>
-                <td class="kitesurf">1,148 ms</td>
-                <td class="chromium">637 ms</td>
-                <td class="delta lose"><span class="pill"><span class="arrow">↑</span>比 Chromium 慢 1.8×</span></td>
-              </tr>
-              <tr>
-                <td class="metric-name"><span class="tag-time">时间</span>HTML 提取墙钟</td>
-                <td class="kitesurf">820 ms</td>
-                <td class="chromium">472 ms</td>
-                <td class="delta lose"><span class="pill"><span class="arrow">↑</span>比 Chromium 慢 1.7×</span></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="verdict reveal">
-        <div class="verdict-col win">
-          <div class="verdict-title">Kitesurf 赢在哪里</div>
-          <p>
-            <strong>内存与 CPU——也就是真正决定你账单的东西</strong>，领先 3–7 倍。
-            对于爆发式、AI 驱动的负载，这直接转化为「相同预算下能跑多少个会话」。
-          </p>
-        </div>
-        <div class="verdict-col lose">
-          <div class="verdict-title">Chromium 赢在哪里</div>
-          <p>
-            <strong>墙钟时间</strong>。原因很直白：一个预热好的 JIT 编译器，
-            总是会赢过一个冷启动的软件渲染器。如果延迟是你的第一优先级，Chromium 仍是更好的选择。
-          </p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ══════════ STANDARDS ══════════ -->
-  <section id="standards" class="section-alt">
-    <div class="container">
-      <div class="section-head reveal">
-        <div class="kicker">Web Platform Tests</div>
-        <h2>通过 235,000+ 项 WPT 子测试</h2>
-        <p>
-          Kitesurf 使用 <strong>Web Platform Tests</strong> 进行标准符合性验证——
-          这是业界用于衡量对 W3C 标准兼容程度的共享测试套件。
-          对智能体最关键的那些领域，覆盖率尤为强劲，且每周新增数百项通过的测试。
-        </p>
-      </div>
-
-      <div class="standards">
-        <div class="std-cell reveal" data-pct="97"><div class="area">DOM</div><div class="pct">97<span>%</span></div><div class="bar"></div></div>
-        <div class="std-cell reveal" data-pct="96"><div class="area">HTML</div><div class="pct">96<span>%</span></div><div class="bar"></div></div>
-        <div class="std-cell reveal" data-pct="99"><div class="area">Selection</div><div class="pct">99<span>%</span></div><div class="bar"></div></div>
-        <div class="std-cell reveal" data-pct="97"><div class="area">SVG</div><div class="pct">97<span>%</span></div><div class="bar"></div></div>
-        <div class="std-cell reveal" data-pct="99"><div class="area">Encoding</div><div class="pct">99<span>%</span></div><div class="bar"></div></div>
-        <div class="std-cell reveal" data-pct="95"><div class="area">CORS</div><div class="pct">95<span>%</span></div><div class="bar"></div></div>
-        <div class="std-cell reveal" data-pct="95"><div class="area">XHR</div><div class="pct">95<span>%</span></div><div class="bar"></div></div>
-        <div class="std-cell reveal" data-pct="83"><div class="area">URL</div><div class="pct">83<span>%</span></div><div class="bar"></div></div>
-      </div>
-
-      <div class="wpt-note reveal">
-        Kitesurf 目前已能正确渲染
-        <strong>TodoMVC</strong>（vanilla / React / Vue / Angular / Preact）、
-        <strong>Wikipedia</strong>、<strong>Hacker News</strong>、
-        <strong>Cloudflare Blog</strong>，以及<strong>大部分 Cloudflare Dashboard</strong>。
-        团队将持续提升 WPT 通过率，以支持更复杂的网页。
-      </div>
-    </div>
-  </section>
-
-  <!-- ══════════ USE CASES ══════════ -->
-  <section id="usecase">
-    <div class="container">
-      <div class="section-head reveal">
-        <div class="kicker">使用场景</div>
-        <h2>何时该用，何时别用</h2>
-        <p>Kitesurf 并非要替代 Chromium，而是为一类特定负载提供更经济、更可扩展的选择。诚实地划清边界，比夸大能力更有价值。</p>
-      </div>
-
-      <div class="split">
-        <div class="card usecase-card reveal">
-          <h3><span class="check">✓</span>非常适合</h3>
-          <ul class="check-list">
-            <li>
-              <strong>AI 智能体渲染网页</strong>
-              <span>需要渲染页面，但可以接受「不是全功能、非像素级完美的 Chromium」这一权衡。</span>
-            </li>
-            <li>
-              <strong>一次性 Quick Actions</strong>
-              <span>从页面提取内容、为兼容站点生成 PDF 或截图的自动化与应用程序。</span>
-            </li>
-            <li>
-              <strong>爆发式 AI 负载</strong>
-              <span>受益于短生命周期、完全隔离、无状态引擎的工作流——只在任务持续期间存在。</span>
-            </li>
-            <li>
-              <strong>大规模并发抓取</strong>
-              <span>需要同时运行大量会话，且内存/CPU 成本是主要瓶颈的场景。</span>
-            </li>
-          </ul>
-        </div>
-
-        <div class="card usecase-card reveal">
-          <h3><span class="cross">×</span>暂不适用</h3>
-          <ul class="check-list neg">
-            <li>
-              <strong>播放视频或渲染 WebGL</strong>
-              <span>Kitesurf 目前不支持视频解码与 WebGL 上下文。</span>
-            </li>
-            <li>
-              <strong>机器人挑战握手</strong>
-              <span>需要真实 TLS 指纹来通过 bot-challenge 的场景。</span>
-            </li>
-            <li>
-              <strong>长期认证会话</strong>
-              <span>需要持久状态的长时间运行的已登录会话。</span>
-            </li>
-            <li>
-              <strong>像素级完美渲染</strong>
-              <span>需要视觉回归测试或精确排版校验的场景。</span>
-            </li>
-          </ul>
-          <div class="fallback-note">
-            上述场景请使用 <strong>Browser Run 默认浏览器</strong>（由 Chromium 提供）。
+          <div class="principles">
+            <div class="principle reveal">
+              <div class="p-icon">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M3 6h18M3 12h18M3 18h18" />
+                </svg>
+              </div>
+              <div>
+                <h4>用完即弃</h4>
+                <p>
+                  每个页面 isolate 廉价且可抛弃；每次导航都会启动全新的 PageScript
+                  并终止旧的，失败的调用可以安全重试。
+                </p>
+              </div>
+            </div>
+            <div class="principle reveal">
+              <div class="p-icon">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M12 3v18M3 12h18" />
+                  <circle cx="12" cy="12" r="9" />
+                </svg>
+              </div>
+              <div>
+                <h4>天然并行</h4>
+                <p>没有共享状态意味着没有锁竞争，同时运行大量渲染会话不会互相干扰。</p>
+              </div>
+            </div>
+            <div class="principle reveal">
+              <div class="p-icon">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="m3 12 4-4 4 4 4-8 6 12" />
+                </svg>
+              </div>
+              <div>
+                <h4>按需伸缩</h4>
+                <p>不需要维护温热的浏览器池，规模完全跟随实际请求量，爆发式负载零预热成本。</p>
+              </div>
+            </div>
+            <div class="principle reveal">
+              <div class="p-icon">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M12 2 4 6v6c0 5 3.4 9.3 8 10 4.6-.7 8-5 8-10V6l-8-4Z" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+              </div>
+              <div>
+                <h4>自包含且可重试</h4>
+                <p>每次渲染请求都是自包含的原子操作，天然支持重试而不会产生副作用。</p>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div class="try-note reveal">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v4M12 18v4M4.9 4.9l2.9 2.9M16.2 16.2l2.9 2.9M2 12h4M18 12h4M4.9 19.1l2.9-2.9M16.2 7.8l2.9-2.9"/></svg>
-        <div>
-          <strong>判断某个站点是否兼容的最佳方式，就是直接试一下。</strong>
-          可以通过 CDP 端点、Quick Actions，或者在公开的 Playground 中输入 URL 实测。
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ══════════ CODE / GET STARTED ══════════ -->
-  <section id="docs" class="section-alt">
-    <div class="container">
-      <div class="section-head reveal">
-        <div class="kicker">开始使用</div>
-        <h2>一个参数，即刻切换到 Kitesurf</h2>
-        <p>
-          Browser Run 的 CDP 端点与 Quick Actions 都支持 Kitesurf。
-          只需在端点 URL 中加入 <code>browser=kitesurf</code> 参数——
-          你现有的 Puppeteer、Playwright、chrome-remote-interface，
-          或任何会说 MCP 与 CDP 的 AI 智能体，都能立刻工作。
-        </p>
-      </div>
-
-      <div class="code-tabs reveal" role="tablist">
-        <button class="tab-btn active" data-tab="quick" role="tab" aria-selected="true">Quick Actions · 截图</button>
-        <button class="tab-btn" data-tab="pdf" role="tab" aria-selected="false">Quick Actions · PDF</button>
-        <button class="tab-btn" data-tab="cdp" role="tab" aria-selected="false">Puppeteer · CDP</button>
-        <button class="tab-btn" data-tab="playwright" role="tab" aria-selected="false">Playwright · CDP</button>
-        <button class="tab-btn" data-tab="mcp" role="tab" aria-selected="false">MCP 客户端配置</button>
-      </div>
-
-      <div class="tab-pane active" id="tab-quick" role="tabpanel">
-        <div class="code-block">
-          <div class="code-head">
-            <span><span class="lang">shell</span>&nbsp;·&nbsp;使用 Kitesurf 生成页面截图</span>
-            <button class="copy-btn" data-copy>复制</button>
+      <!-- ══════════ FEATURES ══════════ -->
+      <section id="features" class="section-alt">
+        <div class="container">
+          <div class="section-head reveal">
+            <div class="kicker">核心特性</div>
+            <h2>为智能体而优化的每一处细节</h2>
+            <p>
+              Kitesurf 不是一个精简版的
+              Chromium，而是从第一性原理出发、为一类全新用户重新设计的浏览器引擎。
+            </p>
           </div>
-<pre><code><span class="k">curl</span> -X POST <span class="s">'https://api.cloudflare.com/client/v4/accounts/&lt;ACCOUNT_ID&gt;/browser-run/screenshot?browser=kitesurf'</span> \
+
+          <div class="features">
+            <article class="card reveal">
+              <div class="icon">
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />
+                </svg>
+              </div>
+              <h3>极致轻量</h3>
+              <p>
+                在截图与 HTML 提取等常见智能体任务上，CPU 消耗降低 <strong>3.1–3.8 倍</strong>，
+                内存消耗降低 <strong>4.7–7.0 倍</strong>。相同的预算下可以运行更多会话。
+              </p>
+            </article>
+
+            <article class="card reveal">
+              <div class="icon">
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect x="3" y="3" width="18" height="18" rx="4" />
+                  <path d="M9 9h6v6H9z" />
+                </svg>
+              </div>
+              <h3>完全无状态</h3>
+              <p>
+                每次导航都会用 Worker Loader 启动<strong>全新的匿名 PageScript isolate</strong>
+                并终止旧的；
+                渲染器只保留可丢弃的 wasm 缓存，任何实例都能随时重启。
+              </p>
+            </article>
+
+            <article class="card reveal">
+              <div class="icon">
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M4 17V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"
+                  />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+              </div>
+              <h3>CDP 协议兼容</h3>
+              <p>
+                实现 Chrome DevTools Protocol 的 WebSocket 端点与常用方法。
+                现有的 <strong>Puppeteer、Playwright、chrome-remote-interface</strong> 以及 Chrome
+                DevTools 前端都能直接连接。
+              </p>
+            </article>
+
+            <article class="card reveal">
+              <div class="icon">
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <path
+                    d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"
+                  />
+                </svg>
+              </div>
+              <h3>边缘原生</h3>
+              <p>
+                依托 Cloudflare Workers
+                平台运行，天然具备<strong>全球分布、自动扩展、就近执行</strong>能力，
+                无需管理任何浏览器基础设施。
+              </p>
+            </article>
+
+            <article class="card reveal">
+              <div class="icon">
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M12 20v-6M6 20V10M18 20V4" />
+                </svg>
+              </div>
+              <h3>严格标准合规</h3>
+              <p>
+                通过 Web Platform Tests 中<strong>超过 23.5 万个子测试</strong>， DOM 97%、HTML
+                96%、Selection 99%、Encoding 99%，且每周新增数百项通过测试。
+              </p>
+            </article>
+
+            <article class="card reveal">
+              <div class="icon">
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z" />
+                </svg>
+              </div>
+              <h3>Browser Run 免费 Beta</h3>
+              <p>
+                在 Browser Run 的 CDP 端点或 Quick Actions 上追加
+                <code>browser=kitesurf</code> 即可启用——
+                <strong>截图、生成 PDF、提取 HTML</strong>一个请求完成；Beta
+                期间免费，受每账户限额约束。
+              </p>
+            </article>
+
+            <article class="card reveal">
+              <div class="icon">
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="m16 18 6-6-6-6M8 6l-6 6 6 6" />
+                </svg>
+              </div>
+              <h3>开源自托管</h3>
+              <p>
+                引擎以 <strong>Apache-2.0</strong> 开源。用 Bazel 与 pnpm 在本地构建、一条命令启动
+                <code>wrangler dev</code>，
+                或用 Docker 镜像运行在 workerd 上；也能直接部署为你的 Cloudflare Worker。
+              </p>
+            </article>
+
+            <article class="card reveal">
+              <div class="icon">
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <circle cx="12" cy="12" r="3" />
+                  <path
+                    d="M12 1v6m0 10v6M4.2 4.2l4.3 4.3m7 7 4.3 4.3M1 12h6m10 0h6M4.2 19.8l4.3-4.3m7-7 4.3-4.3"
+                  />
+                </svg>
+              </div>
+              <h3>Rust + Wasm 驱动</h3>
+              <p>
+                HTML、CSS、布局与绘制基于 <strong>Blitz</strong> 与 <strong>Stylo</strong>，文本由
+                Parley 整形，
+                图形用 Vello，PDF 由 Krilla 生成，JavaScript 求值交给编译为 Wasm 的
+                <strong>Boa</strong>。
+              </p>
+            </article>
+
+            <article class="card reveal">
+              <div class="icon">
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect x="3" y="4" width="18" height="12" rx="2" />
+                  <path d="M8 20h8M12 16v4" />
+                </svg>
+              </div>
+              <h3>自带 Chrome DevTools</h3>
+              <p>
+                可以构建并内置 Google 预构建的 Chrome DevTools 前端（Docker 镜像与部署默认包含），
+                <strong>不依赖托管域名、无 127.0.0.1 限制</strong>，还附带 Protocol Monitor 观察每条
+                CDP 消息。
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════ ARCHITECTURE ══════════ -->
+      <section id="architecture">
+        <div class="container">
+          <div class="section-head reveal">
+            <div class="kicker">架构深度剖析</div>
+            <h2>一次导航的完整旅程</h2>
+            <p>
+              在开源引擎中，一个 CDP 会话由 <strong>Engine Worker</strong> 承接；每次导航通过
+              <strong>Dynamic Workers</strong> 启动全新的 <strong>PageScript isolate</strong>，页面
+              scene 交给无状态的 <strong>PageRenderer</strong> 栅格化； Rust 核心被编译为几 MB
+              的压缩 WebAssembly，运行在 workerd 之上。
+            </p>
+          </div>
+
+          <!-- Flow diagram -->
+          <div class="flow reveal">
+            <div class="flow-node">
+              <div class="flow-icon">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect x="2" y="4" width="20" height="16" rx="2" />
+                  <path d="M6 8h.01M10 8h.01" />
+                </svg>
+              </div>
+              <div class="flow-label">客户端</div>
+              <div class="flow-desc">Puppeteer / Playwright / Chrome DevTools / MCP</div>
+            </div>
+            <div class="flow-arrow">
+              <svg
+                width="24"
+                height="14"
+                viewBox="0 0 24 14"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              >
+                <path d="M1 7h20M17 3l4 4-4 4" />
+              </svg>
+              <span>CDP</span>
+            </div>
+            <div class="flow-node accent">
+              <div class="flow-icon">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v4m0 12v4M2 12h4m12 0h4" />
+                </svg>
+              </div>
+              <div class="flow-label">Engine</div>
+              <div class="flow-desc">唯一公网组件 · 绑定 CDP 会话</div>
+            </div>
+            <div class="flow-arrow">
+              <svg
+                width="24"
+                height="14"
+                viewBox="0 0 24 14"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              >
+                <path d="M1 7h20M17 3l4 4-4 4" />
+              </svg>
+              <span>RPC</span>
+            </div>
+            <div class="flow-node">
+              <div class="flow-icon">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="m16 18 6-6-6-6M8 6l-6 6 6 6" />
+                </svg>
+              </div>
+              <div class="flow-label">PageScript</div>
+              <div class="flow-desc">每页独立 isolate · DOM / CSS / JS / Wasm</div>
+            </div>
+            <div class="flow-arrow">
+              <svg
+                width="24"
+                height="14"
+                viewBox="0 0 24 14"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              >
+                <path d="M1 7h20M17 3l4 4-4 4" />
+              </svg>
+              <span>Scene</span>
+            </div>
+            <div class="flow-node">
+              <div class="flow-icon">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                  <circle cx="9" cy="9" r="2" />
+                  <path d="m21 15-5-5L5 21" />
+                </svg>
+              </div>
+              <div class="flow-label">PageRenderer</div>
+              <div class="flow-desc">无状态栅格化 → PNG / JPEG / PDF</div>
+            </div>
+          </div>
+
+          <!-- Component deep dives -->
+          <div class="components">
+            <article class="component reveal">
+              <div class="component-head">
+                <div class="component-tag">协议层</div>
+                <h3>Engine Worker</h3>
+              </div>
+              <p class="component-lead">
+                Engine 是 Kitesurf <strong>唯一面向公网的组件</strong>，负责 CDP WebSocket 与 HTTP
+                路由、PageScript 编排以及 wasm 的加载，
+                并把每个会话绑定在一条连接上。
+              </p>
+              <p>
+                <code>packages/engine/src/index.ts</code> 处理路由，<code>cdp/</code> 实现 CDP
+                方法，<code>eval/</code> 管理子 isolate 与子资源， <code>tty/</code> 提供终端渲染的
+                user-agent 样式。<code>BrowserSession</code> 持有浏览器状态，<code
+                  >ClientConnection</code
+                >
+                持有一条 WebSocket—— <strong>连接关闭，会话即结束</strong>：没有 Durable
+                Object，也不跨连接持久化。
+              </p>
+              <ul class="component-list">
+                <li>
+                  CDP WebSocket（<code>/devtools/browser</code>）与
+                  <code>/json/version</code>、<code>/health</code>
+                </li>
+                <li>首个 target 懒加载 <code>about:blank</code> 文档，客户端可直接求值</li>
+                <li>可选内置 DevTools 前端：<code>/inspector/</code> 与 <code>/?url=</code></li>
+                <li>
+                  本地由 <code>wrangler dev</code> 或
+                  Miniflare（<code>engine-server</code>）提供服务
+                </li>
+              </ul>
+              <div class="component-note">
+                与名字给人的感觉相反，Engine 其实是整套引擎里最薄的一层——复杂的工作都发生在隔离的
+                worker 中。
+              </div>
+            </article>
+
+            <article class="component reveal">
+              <div class="component-head">
+                <div class="component-tag">页面运行时</div>
+                <h3>PageScript 与隔离</h3>
+              </div>
+              <p class="component-lead">
+                PageScript 是每个页面的运行时。它由 TypeScript 打包成字符串，通过 Worker
+                Loader（<code>env.LOADER</code>）动态加载，
+                因此天然做到<strong>每页一个 isolate</strong>。
+              </p>
+              <p>
+                每次 <code>Page.navigate</code> 都会 <code>LOADER.load</code> 一个全新的匿名
+                PageScript worker 并杀掉上一个。 isolate 内有干净的 <code>globalThis</code> 与
+                <code>dom-shim</code> 提供的 DOM（Element、Node、Event、CSSOM）； HTML/CSS
+                解析、级联与布局由 <strong>Blitz</strong> 与 <strong>Stylo</strong> 完成，页面
+                JavaScript 与 WebAssembly 在同一个 isolate 内执行。
+              </p>
+              <p>
+                页面通过 <code>new Worker()</code> 派生的子 Worker 由
+                <code>worker-script</code> 承接；<code>script-gate</code> 则把 SRI、CSP
+                <code>script-src</code>、JS MIME/nosniff、混合内容与 iframe sandbox
+                能力集统一成一份共享策略，引擎与 PageScript 共用。
+              </p>
+
+              <div class="callout">
+                <div class="callout-title">
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                  >
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M12 8v4m0 4h.01" />
+                  </svg>
+                  那么 eval 怎么办？
+                </div>
+                <p>
+                  <code>Runtime.evaluate</code>、<code>eval</code>、<code>new Function</code> 与动态
+                  <code>import()</code> 这类运行时求值运行在 <strong>Boa</strong> 上：一个用 Rust
+                  编写、随核心编译进 Wasm 的 ECMAScript 引擎，
+                  在 PageScript isolate 内执行，而不是在父 Worker 中。
+                </p>
+                <p>
+                  只有本地 workerd（<code>engine-server</code> 与 Docker 镜像）设置
+                  <code>KITESURF_NATIVE_EVAL=1</code> 时，
+                  这些路径才会改用 workerd 的实验性原生求值（V8）；Cloudflare 上会拒绝这个标志。
+                </p>
+              </div>
+            </article>
+
+            <article class="component reveal">
+              <div class="component-head">
+                <div class="component-tag">栅格化</div>
+                <h3>PageRenderer 与 Rust Core</h3>
+              </div>
+              <p class="component-lead">
+                PageRenderer 从 PageScript 获取录制的页面对象（<strong>scene</strong>），在独立的
+                renderer isolate 中栅格化，
+                并以 PNG、JPEG 或 PDF 返回给 Engine。
+              </p>
+              <p>
+                <code>packages/core</code> 与 <code>packages/renderer-core</code> 把
+                Blitz、Stylo、Taffy、Parley 与 vello_cpu 编译成几 MB（压缩后）的
+                WebAssembly；renderer-core 是其中的栅格化切片。局部帧在 renderer isolate 中合成，
+                CDP 客户端不会看到中间帧；PDF 由 <strong>Krilla</strong> 生成。
+              </p>
+              <p>
+                渲染器不持有页面状态，只保留可丢弃的 wasm
+                资源缓存，因此引擎可以在任何失败或卡住的调用上<strong>安全地杀掉并重启它</strong>，
+                让每次渲染都是自包含、可重试的。
+              </p>
+
+              <div class="callout accent">
+                <div class="callout-title">
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                  >
+                    <path d="m8 6 4-4 4 4M12 2v14M6 16v4a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-4" />
+                  </svg>
+                  Workers RPC：类型化的跨 isolate 契约
+                </div>
+                <p>
+                  Cloudflare Workers 内置的 RPC 让一个请求跨越多个 isolate
+                  传递对象与调用方法，无需自建 API schema。 Kitesurf 把 Engine 与 loaded workers
+                  之间的契约收敛到 <code>packages/jsrpc-types</code>： PageScript 会话方法、DOM
+                  查询与渲染端口都在同一份类型定义里，调用两端按同一份契约检查。
+                </p>
+                <p>
+                  PageRenderer 通过渲染端口从 PageScript 拉取 scene；终端客户端则用
+                  <code>scene-host-wasm</code> 在本地栅格化同一套 scene 协议。
+                </p>
+              </div>
+            </article>
+
+            <article class="component reveal">
+              <div class="component-head">
+                <div class="component-tag">外围组件</div>
+                <h3>终端客户端与配套包</h3>
+              </div>
+              <p class="component-lead">
+                除了四个主角，仓库还提供一组可独立使用的包，把安全策略、子
+                Worker、本地渲染与终端体验补齐。
+              </p>
+              <ul class="component-list">
+                <li>
+                  <strong>kitesurf-cli</strong>：原生 Rust 终端客户端（v0.0.5），通过公开 API 使用
+                  Browser Run 与 OAuth，发布 Linux x86_64 / arm64 与 macOS arm64 包
+                </li>
+                <li>
+                  <strong>scene-host-wasm</strong>：终端客户端的本地 scene 栅格化器，随 CLI 分发
+                </li>
+                <li>
+                  <strong>engine-server</strong>：在 Miniflare 上服务构建产物，供
+                  WPT、Playwright、Puppeteer 测试运行器使用
+                </li>
+                <li>
+                  <strong>jsrpc-types</strong>：Engine 与 loaded-worker 之间的纯类型 JSRPC 契约
+                </li>
+                <li>
+                  <strong>script-gate</strong
+                  >：共享的脚本执行策略（SRI、CSP、MIME/nosniff、混合内容、iframe sandbox）
+                </li>
+                <li>
+                  <strong>worker-script</strong>：页面 <code>new Worker()</code> 的 loaded-worker
+                  入口
+                </li>
+              </ul>
+              <div class="component-note">
+                Docker 镜像位于 <code>docker/</code>，只运行 workerd，不需要 Node.js 或 Cloudflare
+                账户；Rust 依赖补丁位于 <code>scripts/patches/</code>，由 Bazel 在构建时应用。
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════ TECH STACK ══════════ -->
+      <section id="stack" class="section-alt">
+        <div class="container">
+          <div class="section-head reveal">
+            <div class="kicker">技术栈</div>
+            <h2>站在 Rust 生态的肩膀上</h2>
+            <p>
+              Kitesurf 并非从零重写一切，而是精心挑选并组合了一批高质量的开源 Rust
+              项目，并为部分依赖维护自己的补丁序列
+              （<code>scripts/patches/</code>，由 Bazel 在构建时应用）。
+            </p>
+          </div>
+
+          <div class="stack-grid">
+            <div class="stack-item reveal">
+              <div class="stack-name">Blitz</div>
+              <div class="stack-role">HTML · DOM · 布局 · 绘制</div>
+              <p>
+                模块化 Rust 渲染引擎，提供 HTML 解析、DOM、布局与绘制。许可：MIT OR Apache-2.0。
+              </p>
+            </div>
+            <div class="stack-item reveal">
+              <div class="stack-name">Stylo</div>
+              <div class="stack-role">CSS 解析与计算样式</div>
+              <p>Firefox 使用的高性能 CSS 引擎，负责解析、级联与计算样式。许可：MPL-2.0。</p>
+            </div>
+            <div class="stack-item reveal">
+              <div class="stack-name">Boa</div>
+              <div class="stack-role">WebAssembly 内的 JS 引擎</div>
+              <p>
+                用 Rust 编写的 ECMAScript 引擎，在 Wasm 中执行页面 JavaScript
+                与运行时求值。许可：Unlicense OR MIT。
+              </p>
+            </div>
+            <div class="stack-item reveal">
+              <div class="stack-name">Parley</div>
+              <div class="stack-role">文本整形与断行</div>
+              <p>
+                Linebender 的文本布局库，负责字形整形、字体选择与断行。许可：Apache-2.0 OR MIT。
+              </p>
+            </div>
+            <div class="stack-item reveal">
+              <div class="stack-name">Vello</div>
+              <div class="stack-role">2D 矢量图形</div>
+              <p>
+                Linebender 的 GPU 友好 2D 渲染器，为栅格化提供绘制能力。许可：Apache-2.0 OR MIT。
+              </p>
+            </div>
+            <div class="stack-item reveal">
+              <div class="stack-name">Kurbo &amp; Peniko</div>
+              <div class="stack-role">曲线几何与颜色</div>
+              <p>
+                Linebender 的 2D 曲线与绘图类型库，支撑 Vello 与 Parley
+                的几何和颜色表示。许可：Apache-2.0 OR MIT。
+              </p>
+            </div>
+            <div class="stack-item reveal">
+              <div class="stack-name">Krilla</div>
+              <div class="stack-role">PDF 输出</div>
+              <p>生成 PDF 的 Rust 库，把页面内容写入 PDF 文档。许可：MIT OR Apache-2.0。</p>
+            </div>
+            <div class="stack-item reveal">
+              <div class="stack-name">Workers RPC</div>
+              <div class="stack-role">跨 isolate 通信与隔离</div>
+              <p>
+                Workers 内置的 RPC 与 Dynamic Workers / Worker Loader，为每个页面按需创建隔离
+                isolate。许可：Cloudflare 平台能力。
+              </p>
+            </div>
+            <div class="stack-item reveal">
+              <div class="stack-name">CDP</div>
+              <div class="stack-role">对外协议</div>
+              <p>
+                Chrome DevTools Protocol，保证与 Puppeteer、Playwright、Chrome DevTools
+                等现有生态兼容。
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════ COMPARISON ══════════ -->
+      <section id="compare">
+        <div class="container">
+          <div class="section-head reveal">
+            <div class="kicker">与 Chromium 的对比</div>
+            <h2>赢在账单，输在墙钟</h2>
+            <p>
+              下表基于 14 个 URL 语料库上 5 次 Browser Run Quick Action
+              运行的<strong>中位数</strong>，
+              比较 Chromium（热池）与 Kitesurf 在相同任务下的表现。
+            </p>
+          </div>
+
+          <div class="compare-wrap reveal">
+            <div class="table-scroll">
+              <table class="compare">
+                <thead>
+                  <tr>
+                    <th>指标</th>
+                    <th>Kitesurf</th>
+                    <th>Chromium（热池）</th>
+                    <th>Kitesurf 相对表现</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="metric-name"><span class="tag-cpu">CPU</span>截图</td>
+                    <td class="kitesurf">380 ms</td>
+                    <td class="chromium">1,173 ms</td>
+                    <td class="delta win">
+                      <span class="pill"><span class="arrow">↓</span>CPU 消耗降低 3.1×</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="metric-name"><span class="tag-cpu">CPU</span>HTML 提取</td>
+                    <td class="kitesurf">229 ms</td>
+                    <td class="chromium">877 ms</td>
+                    <td class="delta win">
+                      <span class="pill"><span class="arrow">↓</span>CPU 消耗降低 3.8×</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="metric-name"><span class="tag-mem">内存</span>截图</td>
+                    <td class="kitesurf">57.8 MiB</td>
+                    <td class="chromium">271.0 MiB</td>
+                    <td class="delta win">
+                      <span class="pill"><span class="arrow">↓</span>内存消耗降低 4.7×</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="metric-name"><span class="tag-mem">内存</span>HTML 提取</td>
+                    <td class="kitesurf">39.4 MiB</td>
+                    <td class="chromium">273.7 MiB</td>
+                    <td class="delta win">
+                      <span class="pill"><span class="arrow">↓</span>内存消耗降低 7.0×</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="metric-name"><span class="tag-time">时间</span>截图墙钟</td>
+                    <td class="kitesurf">1,148 ms</td>
+                    <td class="chromium">637 ms</td>
+                    <td class="delta lose">
+                      <span class="pill"><span class="arrow">↑</span>比 Chromium 慢 1.8×</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="metric-name"><span class="tag-time">时间</span>HTML 提取墙钟</td>
+                    <td class="kitesurf">820 ms</td>
+                    <td class="chromium">472 ms</td>
+                    <td class="delta lose">
+                      <span class="pill"><span class="arrow">↑</span>比 Chromium 慢 1.7×</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="verdict reveal">
+            <div class="verdict-col win">
+              <div class="verdict-title">Kitesurf 赢在哪里</div>
+              <p>
+                <strong>内存与 CPU——也就是真正决定你账单的东西</strong>，领先 3–7 倍。
+                对于爆发式、AI 驱动的负载，这直接转化为「相同预算下能跑多少个会话」。
+              </p>
+            </div>
+            <div class="verdict-col lose">
+              <div class="verdict-title">Chromium 赢在哪里</div>
+              <p>
+                <strong>墙钟时间</strong>。原因很直白：一个预热好的 JIT 编译器，
+                总是会赢过一个冷启动的软件渲染器。如果延迟是你的第一优先级，Chromium
+                仍是更好的选择。
+              </p>
+            </div>
+          </div>
+          <div class="wpt-note reveal">
+            数据来源：Cloudflare Browser Run 文档（2026-12-08 更新）；语料库与对比方法见文档说明。
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════ STANDARDS ══════════ -->
+      <section id="standards" class="section-alt">
+        <div class="container">
+          <div class="section-head reveal">
+            <div class="kicker">Web Platform Tests</div>
+            <h2>通过 235,000+ 项 WPT 子测试</h2>
+            <p>
+              Kitesurf 使用 <strong>Web Platform Tests</strong> 进行标准符合性验证——
+              这是业界用于衡量对 W3C 标准兼容程度的共享测试套件。
+              对智能体最关键的那些领域，覆盖率尤为强劲，且每周新增数百项通过的测试。
+            </p>
+          </div>
+
+          <div class="standards">
+            <div class="std-cell reveal" data-pct="97">
+              <div class="area">DOM</div>
+              <div class="pct">97<span>%</span></div>
+              <div class="bar"></div>
+            </div>
+            <div class="std-cell reveal" data-pct="96">
+              <div class="area">HTML</div>
+              <div class="pct">96<span>%</span></div>
+              <div class="bar"></div>
+            </div>
+            <div class="std-cell reveal" data-pct="99">
+              <div class="area">Selection</div>
+              <div class="pct">99<span>%</span></div>
+              <div class="bar"></div>
+            </div>
+            <div class="std-cell reveal" data-pct="97">
+              <div class="area">SVG</div>
+              <div class="pct">97<span>%</span></div>
+              <div class="bar"></div>
+            </div>
+            <div class="std-cell reveal" data-pct="99">
+              <div class="area">Encoding</div>
+              <div class="pct">99<span>%</span></div>
+              <div class="bar"></div>
+            </div>
+            <div class="std-cell reveal" data-pct="95">
+              <div class="area">CORS</div>
+              <div class="pct">95<span>%</span></div>
+              <div class="bar"></div>
+            </div>
+            <div class="std-cell reveal" data-pct="95">
+              <div class="area">XHR</div>
+              <div class="pct">95<span>%</span></div>
+              <div class="bar"></div>
+            </div>
+            <div class="std-cell reveal" data-pct="83">
+              <div class="area">URL</div>
+              <div class="pct">83<span>%</span></div>
+              <div class="bar"></div>
+            </div>
+          </div>
+
+          <div class="wpt-note reveal">
+            Kitesurf 目前已能正确渲染
+            <strong>TodoMVC</strong>（vanilla / React / Vue / Angular / Preact）、
+            <strong>Wikipedia</strong>、<strong>Hacker News</strong>、
+            <strong>Cloudflare Blog</strong>，以及<strong>大部分 Cloudflare Dashboard</strong>。 WPT
+            衡量的是标准符合性，而不是真实网站的可用性——确认某个站点是否兼容，最好的办法仍然是在
+            <a href="https://kitesurf.dev/" target="_blank" rel="noopener">公开 Playground</a>
+            里直接试一下。
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════ USE CASES ══════════ -->
+      <section id="usecase">
+        <div class="container">
+          <div class="section-head reveal">
+            <div class="kicker">使用场景</div>
+            <h2>何时该用，何时别用</h2>
+            <p>
+              Kitesurf 并非要替代
+              Chromium，而是为一类特定负载提供更经济、更可扩展的选择。诚实地划清边界，比夸大能力更有价值。
+            </p>
+          </div>
+
+          <div class="split">
+            <div class="card usecase-card reveal">
+              <h3><span class="check">✓</span>非常适合</h3>
+              <ul class="check-list">
+                <li>
+                  <strong>AI 智能体渲染网页</strong>
+                  <span
+                    >需要渲染页面，但可以接受「不是全功能、非像素级完美的 Chromium」这一权衡。</span
+                  >
+                </li>
+                <li>
+                  <strong>一次性 Quick Actions</strong>
+                  <span>从页面提取内容、为兼容站点生成 PDF 或截图的自动化与应用程序。</span>
+                </li>
+                <li>
+                  <strong>爆发式 AI 负载</strong>
+                  <span
+                    >受益于短生命周期、完全隔离、无状态引擎的工作流——只在任务持续期间存在。</span
+                  >
+                </li>
+                <li>
+                  <strong>大规模并发抓取</strong>
+                  <span>需要同时运行大量会话，且内存/CPU 成本是主要瓶颈的场景。</span>
+                </li>
+                <li>
+                  <strong>CI 中的端到端测试</strong>
+                  <span
+                    >用官方 Docker 镜像在 CI 里运行 Playwright / Puppeteer 测试，不依赖完整的
+                    Chromium 容器。</span
+                  >
+                </li>
+              </ul>
+            </div>
+
+            <div class="card usecase-card reveal">
+              <h3><span class="cross">×</span>暂不适用</h3>
+              <ul class="check-list neg">
+                <li>
+                  <strong>播放视频或渲染 WebGL</strong>
+                  <span>Kitesurf 目前不支持视频解码与 WebGL 上下文。</span>
+                </li>
+                <li>
+                  <strong>机器人挑战握手</strong>
+                  <span>需要真实 TLS 指纹来通过 bot-challenge 的场景。</span>
+                </li>
+                <li>
+                  <strong>长期认证会话</strong>
+                  <span>需要持久状态的长时间运行的已登录会话。</span>
+                </li>
+                <li>
+                  <strong>像素级完美渲染</strong>
+                  <span>需要视觉回归测试或精确排版校验的场景。</span>
+                </li>
+                <li>
+                  <strong>本地打开不可信站点</strong>
+                  <span>本地与 Docker 版本没有加固沙箱，也没有鉴权；请只在受控页面里使用。</span>
+                </li>
+              </ul>
+              <div class="fallback-note">
+                上述能力缺口请使用 <strong>Browser Run 默认浏览器</strong>（由 Chromium 提供）；
+                本地安全边界见下方「<a href="#selfhost">开源自托管</a>」。
+              </div>
+            </div>
+          </div>
+
+          <div class="try-note reveal">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            >
+              <path
+                d="M12 2v4M12 18v4M4.9 4.9l2.9 2.9M16.2 16.2l2.9 2.9M2 12h4M18 12h4M4.9 19.1l2.9-2.9M16.2 7.8l2.9-2.9"
+              />
+            </svg>
+            <div>
+              <strong>判断某个站点是否兼容的最佳方式，就是直接试一下。</strong>
+              通过 CDP 端点、Quick Actions，或者在
+              <a href="https://kitesurf.dev/" target="_blank" rel="noopener">公开 Playground</a>
+              中输入 URL 实测。
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════ SELF-HOST ══════════ -->
+      <section id="selfhost" class="section-alt">
+        <div class="container">
+          <div class="section-head reveal">
+            <div class="kicker">开源引擎 · 自托管</div>
+            <h2>把 Kitesurf 跑在你自己的账户里</h2>
+            <p>
+              引擎已以 <strong>Apache-2.0</strong> 开源：本地用 Bazel + pnpm 构建并通过
+              <code>wrangler dev</code> 启动， Docker 镜像内置 workerd 与 DevTools
+              前端，生产环境可以部署为你的 Cloudflare Worker。
+              生产自托管需要 <strong>Workers 付费计划</strong>与 <strong>Dynamic Workers</strong>。
+            </p>
+          </div>
+
+          <div class="deploy-grid">
+            <article class="deploy-card reveal">
+              <div class="deploy-head">
+                <span class="deploy-step">01</span>
+                <h3>本地开发</h3>
+              </div>
+              <div class="deploy-meta">Node 22+ · pnpm 9.15.4 · Bazelisk · Rust 平台工具</div>
+              <p>
+                克隆仓库后安装依赖并启动本地引擎；首次构建会编译 Rust 核心与 Wasm，之后复用 Bazel
+                的缓存：
+              </p>
+              <pre class="mini-code">
+git clone https://github.com/cloudflare/kitesurf.git
+cd kitesurf
+pnpm install --frozen-lockfile
+pnpm run dev</pre>
+              <ul>
+                <li>
+                  引擎监听 <code>http://127.0.0.1:8787</code>，访问
+                  <code>/health</code> 确认已就绪。
+                </li>
+                <li>端口被占用时运行 <code>KITESURF_PORT=8799 pnpm run dev</code>。</li>
+                <li>
+                  需要 Bazelisk；Linux 还需 GCC 与 libstdc++ 开发文件，编辑 Rust 补丁时需要 rustup。
+                </li>
+                <li>
+                  检查入口：<code>pnpm run check</code
+                  >、<code>test:unit</code>、<code>test:e2e</code>、<code>test:wpt</code>、<code>format:check</code>。
+                </li>
+              </ul>
+            </article>
+
+            <article class="deploy-card reveal">
+              <div class="deploy-head">
+                <span class="deploy-step">02</span>
+                <h3>Docker 镜像</h3>
+              </div>
+              <div class="deploy-meta">ghcr.io/cloudflare/kitesurf · linux/amd64 / arm64</div>
+              <p>镜像只运行 workerd，不需要 Node.js 或 Cloudflare 账户，引擎启动不到一秒：</p>
+              <pre class="mini-code">
+docker run --rm -p 127.0.0.1:8787:8787 ghcr.io/cloudflare/kitesurf</pre>
+              <ul>
+                <li>
+                  默认内置 Chrome DevTools 前端（约 50 MB，压缩 11 MB）；加
+                  <code>--build-arg DEVTOOLS=0</code> 可省略。
+                </li>
+                <li>
+                  <code>KITESURF_NATIVE_EVAL</code> 默认 <code>1</code>，eval 走
+                  V8；<code>KITESURF_ALLOW_PRIVATE_NETWORK</code>、<code>SSL_CERT_FILE</code>
+                  可按需设置。
+                </li>
+                <li>
+                  空闲约 350 MiB，运行页面后约 550 MiB；可用
+                  <code>docker build -f docker/Dockerfile -t kitesurf .</code> 自行构建。
+                </li>
+                <li>
+                  <code>docker/examples/</code> 提供完整的 Playwright、Puppeteer 测试套件与 Compose
+                  示例。
+                </li>
+              </ul>
+            </article>
+
+            <article class="deploy-card reveal">
+              <div class="deploy-head">
+                <span class="deploy-step">03</span>
+                <h3>部署到 Cloudflare</h3>
+              </div>
+              <div class="deploy-meta">Workers Paid · Dynamic Workers · Access</div>
+              <p>把引擎部署为你的 Worker：Bazel 构建后由 Wrangler 上传，默认包含 DevTools 前端：</p>
+              <pre class="mini-code">
+pnpm run deploy
+# 仅构建、不上传
+pnpm run deploy --dry-run
+# 上传新版本但不切流量
+pnpm run deploy:preview</pre>
+              <ul>
+                <li>
+                  <strong>先开启 Cloudflare Access</strong>（或其它鉴权层）保护 Worker 与版本
+                  URL；引擎本身没有鉴权。
+                </li>
+                <li>
+                  需要 Workers 付费计划与 Dynamic Workers（为每个页面创建隔离
+                  Worker），部署前先确认计费。
+                </li>
+                <li>
+                  使用 <code>wrangler login</code>，或设置 <code>CLOUDFLARE_ACCOUNT_ID</code> /
+                  <code>CLOUDFLARE_API_TOKEN</code>；<code>--name</code> 可指定 Worker 名称。
+                </li>
+              </ul>
+            </article>
+          </div>
+
+          <div class="security-grid">
+            <div class="callout warn reveal">
+              <div class="callout-title">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M12 9v4M12 17h.01" />
+                  <path
+                    d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"
+                  />
+                </svg>
+                本地与 Docker：不是加固沙箱
+              </div>
+              <p>
+                本地运行与 Docker 镜像都在 workerd 中执行页面 JavaScript，而 workerd
+                的本地开发模式<strong>不是加固沙箱</strong>，
+                容器也不会让它变成沙箱。请<strong>不要</strong>用本地 Kitesurf 或 Docker
+                镜像打开不可信站点。
+              </p>
+            </div>
+            <div class="callout warn reveal">
+              <div class="callout-title">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M12 9v4M12 17h.01" />
+                  <path
+                    d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"
+                  />
+                </svg>
+                部署前必须加鉴权
+              </div>
+              <p>
+                没有鉴权的 Kitesurf 允许任何拿到 URL 的人打开 DevTools 浏览网页、连接 Puppeteer 等
+                CDP 客户端、
+                以你的 Cloudflare 账户发出站请求，并消耗你的 CPU 时间与 Dynamic Workers。
+                <code>workers.dev</code> URL 默认公开，请在部署前就为所有 Worker 开启
+                Access，部署后立即保护 Worker 与版本 URL。
+              </p>
+            </div>
+          </div>
+
+          <div class="section-subhead reveal">
+            <h3>可自带的 Chrome DevTools 前端</h3>
+            <p>
+              本地默认回退到 Google 托管的 DevTools 前端；也可以把 Google 为 Chromium
+              发布的预构建前端打进引擎。 Docker 镜像与所有部署默认包含内置副本，本地构建则需要
+              <code>--config=devtools</code>。
+            </p>
+          </div>
+
+          <div class="devtools-grid">
+            <div class="devtools-card reveal">
+              <h4>托管前端（默认本地构建）</h4>
+              <div class="devtools-meta">chrome-devtools-frontend.appspot.com</div>
+              <p>
+                初次连接时 Chrome 会询问是否允许该站点访问本机应用，需要选择
+                <strong>Allow</strong>；被阻止时 DevTools 会显示 WebSocket 断开。它<strong
+                  >只能连接 <code>127.0.0.1</code></strong
+                >，因此不适用于已部署的引擎。
+              </p>
+              <p>
+                在 Chrome 打开 <code>http://127.0.0.1:8787/</code> 输入 URL，或通过
+                <code>chrome://inspect/#devices</code> 配置 <code>127.0.0.1:8787</code> 后选择
+                inspect。
+              </p>
+            </div>
+            <div class="devtools-card reveal">
+              <h4>内置前端（镜像 / 部署 / 自定义构建）</h4>
+              <div class="devtools-meta">--config=devtools · 引擎自有源 · 仅英文界面</div>
+              <p>
+                由引擎自己的源提供，跳过权限弹窗与
+                <code>127.0.0.1</code> 限制，部署永远使用这份副本。界面只有英文；
+                额外启用了 <strong>Protocol Monitor</strong>（More tools → Protocol
+                monitor），能看到每条 CDP 消息。
+              </p>
+              <p>
+                自行构建：<code>bazel run --config=devtools //packages/engine:dev_build</code
+                >；想每次本地构建都包含它，
+                把 <code>common --config=devtools</code> 写入 <code>.bazelrc.user</code>。
+              </p>
+              <p>
+                直接调试页面：<code>http://127.0.0.1:8787/?url=https://example.com</code>，或
+                <code>?inspect=1</code> 打开空白页。
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════ PACKAGES ══════════ -->
+      <section id="packages">
+        <div class="container">
+          <div class="section-head reveal">
+            <div class="kicker">Monorepo 包结构</div>
+            <h2>一个仓库，十二个包</h2>
+            <p>
+              引擎采用 pnpm monorepo、Cargo workspace 与 Bazel 构建。README
+              列出八个核心包，其余四个是支撑内部包；
+              所有包均为 <code>private</code>，随仓库分发，不单独发布到 npm。
+            </p>
+          </div>
+
+          <div class="packages-grid">
+            <article class="pkg-card reveal">
+              <div class="pkg-head">
+                <span class="pkg-name">engine</span><span class="pkg-path">packages/engine</span>
+              </div>
+              <p class="pkg-desc">
+                Cloudflare Worker 与 CDP 服务器：路由、CDP 方法、PageScript 编排与 wasm 加载。
+              </p>
+              <span class="pkg-tag">Engine</span>
+            </article>
+            <article class="pkg-card reveal">
+              <div class="pkg-head">
+                <span class="pkg-name">page-script</span
+                ><span class="pkg-path">packages/page-script</span>
+              </div>
+              <p class="pkg-desc">
+                页面 DOM 与 JavaScript 运行时，打包为字符串，经 Worker Loader 注入每个页面 isolate。
+              </p>
+              <span class="pkg-tag">Runtime</span>
+            </article>
+            <article class="pkg-card reveal">
+              <div class="pkg-head">
+                <span class="pkg-name">page-renderer</span
+                ><span class="pkg-path">packages/page-renderer</span>
+              </div>
+              <p class="pkg-desc">
+                无状态 Renderer Worker：回放录制的页面 scene、栅格化并生成 PDF。
+              </p>
+              <span class="pkg-tag">Renderer</span>
+            </article>
+            <article class="pkg-card reveal">
+              <div class="pkg-head">
+                <span class="pkg-name">dom-shim</span
+                ><span class="pkg-path">packages/dom-shim</span>
+              </div>
+              <p class="pkg-desc">
+                在页面 isolate 内以 TypeScript 实现的 DOM：Document、Element、Node、Event 与 CSSOM。
+              </p>
+              <span class="pkg-tag">DOM</span>
+            </article>
+            <article class="pkg-card reveal">
+              <div class="pkg-head">
+                <span class="pkg-name">core</span><span class="pkg-path">packages/core</span>
+              </div>
+              <p class="pkg-desc">
+                Rust 核心（编译为 wasm）：布局、绘制、截图、PDF、Boa eval、网络与 TTY 渲染。
+              </p>
+              <span class="pkg-tag">Rust · Wasm</span>
+            </article>
+            <article class="pkg-card reveal">
+              <div class="pkg-head">
+                <span class="pkg-name">renderer-core</span
+                ><span class="pkg-path">packages/renderer-core</span>
+              </div>
+              <p class="pkg-desc">
+                Renderer isolate 使用的较小 wasm，包含 SceneRasterizer 栅格化切片。
+              </p>
+              <span class="pkg-tag">Rust · Wasm</span>
+            </article>
+            <article class="pkg-card reveal">
+              <div class="pkg-head">
+                <span class="pkg-name">scene-host-wasm</span
+                ><span class="pkg-path">packages/scene-host-wasm</span>
+              </div>
+              <p class="pkg-desc">
+                终端客户端的本地 scene 栅格化器，构建后 stage 到 engine 的 RBI 目录。
+              </p>
+              <span class="pkg-tag">Terminal</span>
+            </article>
+            <article class="pkg-card reveal">
+              <div class="pkg-head">
+                <span class="pkg-name">kitesurf-cli</span
+                ><span class="pkg-path">packages/kitesurf-cli</span>
+              </div>
+              <p class="pkg-desc">
+                原生 Rust 终端客户端（v0.0.5），通过公开 API 使用 Browser Run 与 OAuth。
+              </p>
+              <span class="pkg-tag">CLI</span>
+            </article>
+          </div>
+
+          <div class="internal-pkgs reveal">
+            <h4>支撑内部包</h4>
+            <ul class="internal-list">
+              <li>
+                <strong>@kitesurf/engine-server</strong> — 在 Miniflare 上服务构建产物，供
+                WPT、Playwright 与 Puppeteer 运行器使用。
+              </li>
+              <li>
+                <strong>@kitesurf/jsrpc-types</strong> — Engine 与 loaded workers 之间的类型化 JSRPC
+                契约：会话方法、queryDom、渲染端口与事件。
+              </li>
+              <li>
+                <strong>@kitesurf/script-gate</strong> — 脚本执行策略：SRI、CSP script-src、JS
+                MIME/nosniff、混合内容、Referrer-Policy 与 iframe sandbox 能力集。
+              </li>
+              <li>
+                <strong>@kitesurf/worker-script</strong> — 页面 <code>new Worker()</code> 派生的
+                dedicated worker 入口，供 Worker Loader 注入。
+              </li>
+            </ul>
+          </div>
+
+          <p class="section-footnote reveal">
+            仓库另含 <code>docker/</code>（镜像与 Compose）、<code>scripts/patches/</code>（Rust
+            依赖补丁序列）、 <code>tests/</code>（WPT 白名单与预期）以及 <code>scripts/</code>（WPT
+            / Playwright / Puppeteer 运行器）。
+          </p>
+        </div>
+      </section>
+
+      <!-- ══════════ CODE / GET STARTED ══════════ -->
+      <section id="docs" class="section-alt">
+        <div class="container">
+          <div class="section-head reveal">
+            <div class="kicker">开始使用</div>
+            <h2>从 Browser Run 到自托管</h2>
+            <p>
+              托管方式只需在 Browser Run 的 CDP 端点与 Quick Actions 上加入
+              <code>browser=kitesurf</code>；
+              自托管方式用 <code>pnpm run dev</code> 或 Docker 在本地启动引擎，再用同一套 CDP
+              客户端连接。
+            </p>
+          </div>
+
+          <div class="code-tabs reveal" role="tablist">
+            <button class="tab-btn active" data-tab="quick" role="tab" aria-selected="true">
+              Quick Actions · 截图
+            </button>
+            <button class="tab-btn" data-tab="pdf" role="tab" aria-selected="false">
+              Quick Actions · PDF
+            </button>
+            <button class="tab-btn" data-tab="cdp" role="tab" aria-selected="false">
+              Puppeteer · CDP
+            </button>
+            <button class="tab-btn" data-tab="playwright" role="tab" aria-selected="false">
+              Playwright · CDP
+            </button>
+            <button class="tab-btn" data-tab="mcp" role="tab" aria-selected="false">
+              MCP 客户端配置
+            </button>
+            <button class="tab-btn" data-tab="local" role="tab" aria-selected="false">
+              本地自托管
+            </button>
+            <button class="tab-btn" data-tab="docker" role="tab" aria-selected="false">
+              Docker 镜像
+            </button>
+          </div>
+
+          <div class="tab-pane active" id="tab-quick" role="tabpanel">
+            <div class="code-block">
+              <div class="code-head">
+                <span><span class="lang">shell</span>&nbsp;·&nbsp;使用 Kitesurf 生成页面截图</span>
+                <button class="copy-btn" data-copy>复制</button>
+              </div>
+              <pre><code><span class="k">curl</span> -X POST <span class="s">'https://api.cloudflare.com/client/v4/accounts/&lt;ACCOUNT_ID&gt;/browser-run/screenshot?browser=kitesurf'</span> \
   -H <span class="s">'Authorization: Bearer &lt;API_TOKEN&gt;'</span> \
   -H <span class="s">'Content-Type: application/json'</span> \
   -d <span class="s">'{
     "url": "https://example.com"
   }'</span> \
   --output <span class="s">"screenshot.png"</span></code></pre>
-        </div>
-        <p class="code-note">仅需在 Quick Action 端点后追加 <code>?browser=kitesurf</code>，其余参数与默认浏览器完全一致。</p>
-      </div>
-
-      <div class="tab-pane" id="tab-pdf" role="tabpanel">
-        <div class="code-block">
-          <div class="code-head">
-            <span><span class="lang">shell</span>&nbsp;·&nbsp;把网页渲染为 PDF</span>
-            <button class="copy-btn" data-copy>复制</button>
+            </div>
+            <p class="code-note">
+              仅需在 Quick Action 端点后追加
+              <code>?browser=kitesurf</code>，其余参数与默认浏览器完全一致。
+            </p>
           </div>
-<pre><code><span class="k">curl</span> -X POST <span class="s">'https://api.cloudflare.com/client/v4/accounts/&lt;ACCOUNT_ID&gt;/browser-run/pdf?browser=kitesurf'</span> \
+
+          <div class="tab-pane" id="tab-pdf" role="tabpanel">
+            <div class="code-block">
+              <div class="code-head">
+                <span><span class="lang">shell</span>&nbsp;·&nbsp;把网页渲染为 PDF</span>
+                <button class="copy-btn" data-copy>复制</button>
+              </div>
+              <pre><code><span class="k">curl</span> -X POST <span class="s">'https://api.cloudflare.com/client/v4/accounts/&lt;ACCOUNT_ID&gt;/browser-run/pdf?browser=kitesurf'</span> \
   -H <span class="s">'Authorization: Bearer &lt;API_TOKEN&gt;'</span> \
   -H <span class="s">'Content-Type: application/json'</span> \
   -d <span class="s">'{
     "url": "https://en.wikipedia.org/wiki/Kitesurfing"
   }'</span> \
   --output <span class="s">"page.pdf"</span></code></pre>
-        </div>
-        <p class="code-note">PDF 由 PageRenderer 直接从场景对象栅格化生成，不经过额外的打印管线。</p>
-      </div>
-
-      <div class="tab-pane" id="tab-cdp" role="tabpanel">
-        <div class="code-block">
-          <div class="code-head">
-            <span><span class="lang">javascript</span>&nbsp;·&nbsp;通过 CDP 端点连接 Puppeteer</span>
-            <button class="copy-btn" data-copy>复制</button>
+            </div>
+            <p class="code-note">
+              PDF 由 PageRenderer 从场景对象栅格化生成（核心使用 Krilla 写出
+              PDF），不经过额外的打印管线。
+            </p>
           </div>
-<pre><code><span class="k">import</span> puppeteer <span class="k">from</span> <span class="s">'puppeteer-core'</span>;
+
+          <div class="tab-pane" id="tab-cdp" role="tabpanel">
+            <div class="code-block">
+              <div class="code-head">
+                <span
+                  ><span class="lang">javascript</span>&nbsp;·&nbsp;通过 CDP 端点连接
+                  Puppeteer</span
+                >
+                <button class="copy-btn" data-copy>复制</button>
+              </div>
+              <pre><code><span class="k">import</span> puppeteer <span class="k">from</span> <span class="s">'puppeteer-core'</span>;
 
 <span class="c">// 唯一的区别：在 wsEndpoint 上加入 browser=kitesurf</span>
 <span class="k">const</span> browser = <span class="k">await</span> puppeteer.<span class="f">connect</span>({
@@ -884,17 +1720,24 @@
 <span class="k">await</span> page.<span class="f">screenshot</span>({ path: <span class="s">'shot.png'</span> });
 
 <span class="k">await</span> browser.<span class="f">close</span>();</code></pre>
-        </div>
-        <p class="code-note">Engine 组件完整实现了 CDP WebSocket，因此 Puppeteer 的绝大多数 API 无需改动。</p>
-      </div>
-
-      <div class="tab-pane" id="tab-playwright" role="tabpanel">
-        <div class="code-block">
-          <div class="code-head">
-            <span><span class="lang">javascript</span>&nbsp;·&nbsp;通过 CDP 端点连接 Playwright</span>
-            <button class="copy-btn" data-copy>复制</button>
+            </div>
+            <p class="code-note">
+              连接本地引擎时改用 <code>ws://127.0.0.1:8787/devtools/browser</code>；部署后改用
+              <code>wss://&lt;worker-host&gt;/devtools/browser</code>（若开启 Access
+              需附服务令牌请求头）。
+            </p>
           </div>
-<pre><code><span class="k">import</span> { chromium } <span class="k">from</span> <span class="s">'playwright-core'</span>;
+
+          <div class="tab-pane" id="tab-playwright" role="tabpanel">
+            <div class="code-block">
+              <div class="code-head">
+                <span
+                  ><span class="lang">javascript</span>&nbsp;·&nbsp;通过 CDP 端点连接
+                  Playwright</span
+                >
+                <button class="copy-btn" data-copy>复制</button>
+              </div>
+              <pre><code><span class="k">import</span> { chromium } <span class="k">from</span> <span class="s">'playwright-core'</span>;
 
 <span class="k">const</span> browser = <span class="k">await</span> chromium.<span class="f">connectOverCDP</span>(
   <span class="s">`wss://api.cloudflare.com/client/v4/accounts/</span><span class="p">${ACCOUNT_ID}</span><span class="s">/browser-run/devtools/browser?browser=kitesurf`</span>,
@@ -913,17 +1756,20 @@
 
 console.<span class="f">log</span>(titles);
 <span class="k">await</span> browser.<span class="f">close</span>();</code></pre>
-        </div>
-        <p class="code-note">使用 <code>connectOverCDP</code> 而非 <code>launch</code>，因为浏览器运行在 Cloudflare 边缘而非本地。</p>
-      </div>
-
-      <div class="tab-pane" id="tab-mcp" role="tabpanel">
-        <div class="code-block">
-          <div class="code-head">
-            <span><span class="lang">json</span>&nbsp;·&nbsp;在 MCP 客户端中配置 Kitesurf</span>
-            <button class="copy-btn" data-copy>复制</button>
+            </div>
+            <p class="code-note">
+              使用 <code>connectOverCDP</code> 而非 <code>launch</code>，因为浏览器运行在 Cloudflare
+              边缘或自托管引擎中，而不在本地。
+            </p>
           </div>
-<pre><code>{
+
+          <div class="tab-pane" id="tab-mcp" role="tabpanel">
+            <div class="code-block">
+              <div class="code-head">
+                <span><span class="lang">json</span>&nbsp;·&nbsp;在 MCP 客户端中配置 Kitesurf</span>
+                <button class="copy-btn" data-copy>复制</button>
+              </div>
+              <pre><code>{
   <span class="p">"mcp"</span>: {
     <span class="p">"kitesurf"</span>: {
       <span class="p">"type"</span>: <span class="s">"local"</span>,
@@ -938,208 +1784,420 @@ console.<span class="f">log</span>(titles);
     }
   }
 }</code></pre>
+            </div>
+            <p class="code-note">
+              任何支持 MCP 的 AI 智能体都可以通过这个配置获得浏览器能力；指向本地引擎时把
+              <code>wsEndpoint</code> 换成 <code>ws://127.0.0.1:8787/devtools/browser</code> 即可。
+            </p>
+          </div>
+
+          <div class="tab-pane" id="tab-local" role="tabpanel">
+            <div class="code-block">
+              <div class="code-head">
+                <span><span class="lang">shell</span>&nbsp;·&nbsp;克隆并在本地启动引擎</span>
+                <button class="copy-btn" data-copy>复制</button>
+              </div>
+              <pre><code><span class="k">git</span> clone https://github.com/cloudflare/kitesurf.git
+<span class="k">cd</span> kitesurf
+<span class="k">pnpm</span> install --frozen-lockfile
+<span class="k">pnpm</span> run dev
+
+<span class="c"># 就绪检查</span>
+<span class="k">curl</span> http://127.0.0.1:8787/health
+
+<span class="c"># 端口冲突时指定其它端口</span>
+<span class="k">KITESURF_PORT</span>=8799 pnpm run dev</code></pre>
+            </div>
+            <p class="code-note">
+              需要 Bazelisk、Node.js 22+、pnpm 9.15.4（仓库 pin）；首次构建会编译 Rust 核心与
+              Wasm，耗时较长，之后复用 Bazel 缓存。
+            </p>
+          </div>
+
+          <div class="tab-pane" id="tab-docker" role="tabpanel">
+            <div class="code-block">
+              <div class="code-head">
+                <span
+                  ><span class="lang">shell</span>&nbsp;·&nbsp;用 Docker 启动 workerd 版引擎</span
+                >
+                <button class="copy-btn" data-copy>复制</button>
+              </div>
+              <pre><code><span class="c"># 拉取并运行官方镜像（启动不到一秒）</span>
+<span class="k">docker</span> run --rm -p 127.0.0.1:8787:8787 ghcr.io/cloudflare/kitesurf
+
+<span class="c"># 然后在 Chrome 打开 http://127.0.0.1:8787/</span>
+<span class="c"># 输入 URL 或选择示例页面，DevTools 会直接打开</span>
+
+<span class="c"># 也可以从仓库自行构建镜像</span>
+<span class="k">docker</span> build -f docker/Dockerfile -t kitesurf .</code></pre>
+            </div>
+            <p class="code-note">
+              镜像内含预构建的 Chrome DevTools 前端；用
+              <code>--build-arg DEVTOOLS=0</code> 可移除它（约 50 MB，压缩 11
+              MB）。镜像不是加固沙箱，切勿用它打开不可信站点。
+            </p>
+          </div>
+
+          <div class="param-note reveal">
+            将 <code>&lt;ACCOUNT_ID&gt;</code> 替换为你的 Cloudflare 账户 ID，<code
+              >&lt;API_TOKEN&gt;</code
+            >
+            替换为 Browser Run API 令牌。
+            本地与自托管端点不需要这些参数：本地为
+            <code>ws://127.0.0.1:8787/devtools/browser</code>，部署后为
+            <code>wss://&lt;worker-host&gt;/devtools/browser</code>；若启用 Access，CDP
+            客户端需要附带服务令牌请求头 <code>CF-Access-Client-Id</code> 与
+            <code>CF-Access-Client-Secret</code>。
+          </div>
         </div>
-        <p class="code-note">任何支持 MCP 的 AI 智能体都可以通过这个配置获得浏览器能力。</p>
-      </div>
+      </section>
 
-      <div class="param-note reveal">
-        将 <code>&lt;ACCOUNT_ID&gt;</code> 替换为你的 Cloudflare 账户 ID，
-        将 <code>&lt;API_TOKEN&gt;</code> 替换为 Browser Run API 令牌。
-      </div>
-    </div>
-  </section>
+      <!-- ══════════ FAQ ══════════ -->
+      <section id="faq">
+        <div class="container">
+          <div class="section-head reveal">
+            <div class="kicker">常见问题</div>
+            <h2>你可能想知道的</h2>
+          </div>
 
-  <!-- ══════════ FAQ ══════════ -->
-  <section id="faq">
-    <div class="container">
-      <div class="section-head reveal">
-        <div class="kicker">常见问题</div>
-        <h2>你可能想知道的</h2>
-      </div>
+          <div class="faq-list">
+            <details class="faq-item reveal">
+              <summary>Kitesurf 是要替代 Chromium 吗？</summary>
+              <div class="faq-body">
+                <p>
+                  不是。Kitesurf 是 Browser Run
+                  中的一个<strong>可选浏览器</strong>，也是一个为智能体从头设计的开源实验性引擎。
+                  它适用于「能接受非像素级完美渲染、但在意成本与扩展性」的场景；
+                  需要视频、WebGL、真实 TLS 指纹或长期认证会话时，仍应使用由 Chromium 驱动的 Browser
+                  Run 默认浏览器。
+                </p>
+              </div>
+            </details>
 
-      <div class="faq-list">
-        <details class="faq-item reveal">
-          <summary>Kitesurf 是要替代 Chromium 吗？</summary>
-          <div class="faq-body">
+            <details class="faq-item reveal">
+              <summary>为什么 Kitesurf 的墙钟时间反而更慢？</summary>
+              <div class="faq-body">
+                <p>
+                  因为 Chromium 那一侧使用的是<strong>预热的进程池（warm pool）</strong>，其 JIT
+                  编译器已经完成预热；
+                  而 Kitesurf 使用的是<strong>冷启动的软件渲染器</strong>。
+                  一个预热好的 JIT 编译器在单次任务的响应时间上会赢过冷启动的软件渲染路径。
+                </p>
+                <p>
+                  但 Kitesurf 赢在 CPU
+                  时间与内存占用——<strong>这两者才是真正决定账单的指标</strong>。
+                  对于爆发式并发负载，总吞吐量与单位成本远比单次延迟更重要。
+                </p>
+              </div>
+            </details>
+
+            <details class="faq-item reveal">
+              <summary>开源了吗？许可和包发布情况如何？</summary>
+              <div class="faq-body">
+                <p>
+                  已经开源：源码、Bazel 构建、Docker 镜像与终端客户端都在
+                  <a href="https://github.com/cloudflare/kitesurf" target="_blank" rel="noopener"
+                    >github.com/cloudflare/kitesurf</a
+                  >，
+                  以 <strong>Apache-2.0</strong> 许可发布。Rust 生态依赖保留各自许可：Blitz 为
+                  MIT/Apache-2.0，Stylo 为 MPL-2.0， Boa 为 Unlicense/MIT，Linebender 系列为
+                  Apache-2.0/MIT，Krilla 为 MIT/Apache-2.0。
+                </p>
+                <p>
+                  仓库内的包（<code>@kitesurf/*</code>）均为 <code>private</code>，随 monorepo
+                  分发，目前不单独发布到 npm。 CLI 以标签发布原生压缩包（Linux x86_64 / arm64、macOS
+                  arm64）。
+                </p>
+              </div>
+            </details>
+
+            <details class="faq-item reveal">
+              <summary>托管版免费吗？自托管要付费吗？</summary>
+              <div class="faq-body">
+                <p>
+                  两者规则不同：<strong
+                    >Browser Run 中的 Kitesurf 处于 Beta，当前免费，受每账户限额约束</strong
+                  >；
+                  自托管到你的 Cloudflare 账户则需要 <strong>Workers 付费计划</strong>与
+                  <strong>Dynamic Workers</strong>（为每个页面创建隔离 Worker），
+                  计费按实际用量产生。本地运行与 Docker
+                  镜像本身不收费，但需要自备构建环境与运行资源。
+                </p>
+              </div>
+            </details>
+
+            <details class="faq-item reveal">
+              <summary>我需要改动现有代码吗？</summary>
+              <div class="faq-body">
+                <p>
+                  基本不需要。Kitesurf 实现了
+                  <strong>Chrome DevTools Protocol</strong>，托管版只需在端点 URL 中追加
+                  <code>browser=kitesurf</code>；Puppeteer、Playwright、chrome-remote-interface 与
+                  Chrome DevTools 前端都能直接连上。
+                </p>
+                <p>
+                  自托管时把连接地址换成 <code>ws://127.0.0.1:8787/devtools/browser</code> 或
+                  <code>wss://&lt;worker-host&gt;/devtools/browser</code> 即可；如果 Worker 前有
+                  Cloudflare Access，
+                  需要为 CDP 客户端创建服务令牌并附带 <code>CF-Access-Client-Id</code> 与
+                  <code>CF-Access-Client-Secret</code> 请求头。
+                </p>
+              </div>
+            </details>
+
+            <details class="faq-item reveal">
+              <summary>怎么判断我的目标站点是否兼容？</summary>
+              <div class="faq-body">
+                <p>
+                  官方建议：<strong>直接试一下</strong>。你可以通过 CDP 端点、Quick Actions，
+                  或者在
+                  <a href="https://kitesurf.dev/" target="_blank" rel="noopener">公开 Playground</a>
+                  中输入 URL 实时查看渲染结果并与页面交互。
+                </p>
+                <p>
+                  目前已确认能正确渲染的站点包括 TodoMVC（vanilla / React / Vue / Angular /
+                  Preact）、 Wikipedia、Hacker News、Cloudflare Blog，以及大部分 Cloudflare
+                  Dashboard。
+                </p>
+              </div>
+            </details>
+
+            <details class="faq-item reveal">
+              <summary>本地或 Docker 运行安全吗？</summary>
+              <div class="faq-body">
+                <p>
+                  不要用本地 Kitesurf 或 Docker 镜像打开不可信站点。它们在
+                  <code>workerd</code> 中执行页面 JavaScript，
+                  而 workerd
+                  的本地开发模式<strong>不是加固沙箱</strong>，容器也不会让它变成沙箱；引擎本身也没有任何鉴权，不要把端口暴露到公网。
+                </p>
+                <p>
+                  部署到 Cloudflare 时，请先开启
+                  <strong>Cloudflare Access</strong>（或其它鉴权层）再暴露 Worker 与版本 URL。
+                  没有鉴权时，任何拿到 URL 的人都能借你的账户发请求、运行 CDP 客户端并消耗 CPU 与
+                  Dynamic Workers。
+                </p>
+              </div>
+            </details>
+
+            <details class="faq-item reveal">
+              <summary>Kitesurf 支持 eval 吗？</summary>
+              <div class="faq-body">
+                <p>
+                  支持。运行时求值（<code>Runtime.evaluate</code>、<code>eval</code>、<code
+                    >new Function</code
+                  >
+                  与动态 <code>import()</code>）
+                  在 PageScript isolate 内通过 <strong>Boa</strong> 执行——那是一个用 Rust
+                  编写、随核心编译为 Wasm 的 ECMAScript 引擎。
+                </p>
+                <p>
+                  只有本地 <code>wrangler dev</code> / Miniflare（<code>engine-server</code> 与
+                  Docker 镜像）在设置 <code>KITESURF_NATIVE_EVAL=1</code> 时，才会让这些路径使用
+                  workerd 的原生求值（V8）；Cloudflare 会拒绝该标志，
+                  因此线上的求值始终走 Boa。
+                </p>
+              </div>
+            </details>
+
+            <details class="faq-item reveal">
+              <summary>如何运行测试、参与贡献？</summary>
+              <div class="faq-body">
+                <p>
+                  Bazel 构建并测试一切，pnpm 脚本只是 Bazel 的前端：<code>pnpm run check</code>
+                  运行类型检查与仓库检查， <code>pnpm run test:unit</code> 运行引擎 Vitest 与 Rust
+                  host 测试，<code>pnpm run test:e2e &lt;子串&gt;</code> 运行端到端测试，<code
+                    >pnpm run test:wpt --filter &lt;子串&gt;</code
+                  >
+                  运行 WPT。格式化用 <code>pnpm run format</code>（oxfmt / rustfmt）。
+                </p>
+                <p>
+                  仓库的 <code>CONTRIBUTING.md</code> 说明 Pull Request 规则：每个 PR
+                  只解决一个问题；行为变更需要聚焦测试，
+                  渲染变更需要前后截图，Web 兼容性变更需要指出相关 WPT；外部贡献者采用 vouch 与
+                  <code>ci:approved</code> 门禁机制。
+                  更多文档见仓库的 <code>docs/PROFILING.md</code> 与 <code>AGENTS.md</code>。
+                </p>
+              </div>
+            </details>
+
+            <details class="faq-item reveal">
+              <summary>为什么 Docker 镜像里的 DevTools 只有英文？</summary>
+              <div class="faq-body">
+                <p>
+                  内置副本是 Google 为 Chromium 发布的预构建前端，因此只有英文界面；在 DevTools
+                  设置中切换其它语言也不会生效。
+                  作为交换，它从引擎自己的源加载，没有托管前端的权限弹窗与
+                  <code>127.0.0.1</code> 限制，
+                  还额外启用了 <strong>Protocol Monitor</strong>，可以观察 DevTools 与引擎之间的每条
+                  CDP 消息。
+                </p>
+                <p>
+                  本地默认构建使用托管的
+                  <code>chrome-devtools-frontend.appspot.com</code>；要启用内置副本，
+                  用 <code>--config=devtools</code> 构建，或直接使用 Docker 镜像与部署产物。
+                </p>
+              </div>
+            </details>
+
+            <details class="faq-item reveal">
+              <summary>「Kitesurf」这个名字有什么含义？</summary>
+              <div class="faq-body">
+                <p>
+                  Kitesurf（风筝冲浪）是一项依靠风筝牵引、以最少装备在水面上高速滑行的运动——
+                  这恰好呼应了 Kitesurf
+                  的设计理念：<strong>用最轻的装备，获得最大的推进力</strong>。
+                  没有引擎，没有重量，只有必要的东西。
+                </p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════ FINAL CTA ══════════ -->
+      <section class="cta-section">
+        <div class="container">
+          <div class="final-cta reveal">
+            <div class="kicker">开始你的第一次飞行</div>
+            <h2>零配置试用，或把引擎跑在自己的账户里</h2>
             <p>
-              不是。Kitesurf 是 Browser Run 中的一个<strong>可选浏览器</strong>，
-              适用于「能接受非像素级完美渲染、但在意成本与扩展性」的场景。
-              需要视频、WebGL、真实 TLS 指纹或长期认证会话时，
-              仍应使用由 Chromium 驱动的 Browser Run 默认浏览器。
+              在公开的 Kitesurf Playground 中输入任意 URL 直接看渲染结果；想深入源码，可以从 GitHub
+              克隆仓库，
+              用一条命令在本地启动引擎和 Chrome DevTools。
+            </p>
+            <div class="hero-actions" style="margin-bottom: 0">
+              <a
+                class="cta cta-lg"
+                href="https://developers.cloudflare.com/browser-run/kitesurf/"
+                target="_blank"
+                rel="noopener"
+                >阅读官方文档</a
+              >
+              <a
+                class="btn-ghost cta-lg"
+                href="https://github.com/cloudflare/kitesurf"
+                target="_blank"
+                rel="noopener"
+                >查看 GitHub 仓库</a
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ══════════ FOOTER ══════════ -->
+    <footer>
+      <div class="container">
+        <div class="footer-top">
+          <div class="footer-brand">
+            <div class="logo">
+              <div class="logo-mark">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M3 21c3-3 6-3 9 0M12 21 21 3 3 9l9 12Z" />
+                </svg>
+              </div>
+              <span>Kitesurf</span>
+            </div>
+            <p>
+              为 AI 智能体而生的开源浏览器引擎。完全运行在 Cloudflare Workers 之上，
+              无状态、可高度扩展，Apache-2.0 许可。
             </p>
           </div>
-        </details>
 
-        <details class="faq-item reveal">
-          <summary>为什么 Kitesurf 的墙钟时间反而更慢？</summary>
-          <div class="faq-body">
-            <p>
-              因为 Chromium 那一侧使用的是<strong>预热的进程池（warm pool）</strong>，
-              其 JIT 编译器已经完成预热；而 Kitesurf 使用的是<strong>冷启动的软件渲染器</strong>。
-              一个预热好的 JIT 编译器在单次任务的响应时间上会赢过冷启动的软件渲染路径。
-            </p>
-            <p>
-              但 Kitesurf 赢在 CPU 时间与内存占用——<strong>这两者才是真正决定账单的指标</strong>。
-              对于爆发式并发负载，总吞吐量与单位成本远比单次延迟更重要。
-            </p>
+          <div class="footer-cols">
+            <div class="footer-col">
+              <h4>官方资料</h4>
+              <a href="https://github.com/cloudflare/kitesurf" target="_blank" rel="noopener"
+                >GitHub 仓库</a
+              >
+              <a
+                href="https://developers.cloudflare.com/browser-run/kitesurf/"
+                target="_blank"
+                rel="noopener"
+                >Kitesurf 开发者文档</a
+              >
+              <a href="https://blog.cloudflare.com/kitesurf/" target="_blank" rel="noopener"
+                >Cloudflare 官方博客</a
+              >
+              <a
+                href="https://developers.cloudflare.com/browser-run/"
+                target="_blank"
+                rel="noopener"
+                >Browser Run 文档</a
+              >
+              <a
+                href="https://developers.cloudflare.com/dynamic-workers/"
+                target="_blank"
+                rel="noopener"
+                >Dynamic Workers 文档</a
+              >
+              <a href="https://kitesurf.dev/" target="_blank" rel="noopener">公开 Playground</a>
+            </div>
+            <div class="footer-col">
+              <h4>技术组件</h4>
+              <a href="https://github.com/DioxusLabs/blitz" target="_blank" rel="noopener"
+                >Blitz 渲染引擎</a
+              >
+              <a href="https://github.com/servo/stylo" target="_blank" rel="noopener"
+                >Stylo CSS 引擎</a
+              >
+              <a href="https://github.com/boa-dev/boa" target="_blank" rel="noopener"
+                >Boa JS 引擎</a
+              >
+              <a href="https://linebender.org/" target="_blank" rel="noopener"
+                >Linebender（Parley / Vello）</a
+              >
+              <a href="https://github.com/LaurenzV/krilla" target="_blank" rel="noopener"
+                >Krilla PDF 引擎</a
+              >
+              <a href="https://web-platform-tests.org/" target="_blank" rel="noopener"
+                >Web Platform Tests</a
+              >
+            </div>
+            <div class="footer-col">
+              <h4>本页导航</h4>
+              <a href="#architecture">架构剖析</a>
+              <a href="#compare">性能对比</a>
+              <a href="#selfhost">开源自托管</a>
+              <a href="#packages">包结构</a>
+              <a href="#docs">代码示例</a>
+            </div>
           </div>
-        </details>
+        </div>
 
-        <details class="faq-item reveal">
-          <summary>我需要改动现有代码吗？</summary>
-          <div class="faq-body">
-            <p>
-              基本不需要。Kitesurf 实现了 <strong>Chrome DevTools Protocol</strong>，
-              所以只需在端点 URL 中追加 <code>browser=kitesurf</code> 参数。
-              Puppeteer、Playwright、chrome-remote-interface，甚至真实的 Chrome DevTools 前端都能直接连上。
-            </p>
-          </div>
-        </details>
-
-        <details class="faq-item reveal">
-          <summary>怎么判断我的目标站点是否兼容？</summary>
-          <div class="faq-body">
-            <p>
-              官方建议：<strong>直接试一下</strong>。你可以通过 CDP 端点、Quick Actions，
-              或者在公开的 Kitesurf Playground 中输入 URL 实时查看渲染结果并与页面交互。
-            </p>
-            <p>
-              目前已确认能正确渲染的站点包括 TodoMVC（vanilla / React / Vue / Angular / Preact）、
-              Wikipedia、Hacker News、Cloudflare Blog，以及大部分 Cloudflare Dashboard。
-            </p>
-          </div>
-        </details>
-
-        <details class="faq-item reveal">
-          <summary>渲染不可信网页的安全性如何保障？</summary>
-          <div class="faq-body">
-            <p>
-              抓取任意外部资产是浏览器最危险的操作之一。Kitesurf 把所有网络出口
-              收敛到<strong>唯一一个 SandboxOutbound Worker</strong>，
-              这个约束由 Dynamic Workers 在平台层面强制执行——
-              其他任何组件都无法直接触碰网络。
-            </p>
-            <p>
-              SandboxOutbound 负责强制 CORS、注入符合浏览器形态的请求头、过滤响应、
-              为每个页面维护独立的 Cookie Jar。
-              任何违反策略的请求直接返回 <code>403</code>。
-              每个组件只拿到它精确需要的网络权限。
-            </p>
-          </div>
-        </details>
-
-        <details class="faq-item reveal">
-          <summary>Kitesurf 支持 eval 吗？</summary>
-          <div class="faq-body">
-            <p>
-              支持，但走的是一条特殊路径。出于安全原因，Workers 目前<strong>不原生支持 eval</strong>，
-              也无法为它单独开一个 isolate（那样就访问不到 <code>globalThis</code>）。
-            </p>
-            <p>
-              解决方案是使用 <strong>Boa JS</strong>——一个用 Rust 编写、
-              可编译到 Workers 上运行的 ECMAScript 引擎。
-              这相当于在一个运行时之上再跑一个运行时，并不优雅，
-              但足以应付代码中偶尔出现的 eval。等 Workers 原生支持落地，团队会迁移离开 Boa。
-            </p>
-          </div>
-        </details>
-
-        <details class="faq-item reveal">
-          <summary>Kitesurf 现在收费吗？</summary>
-          <div class="faq-body">
-            <p>
-              <strong>Beta 阶段在 Browser Run 中完全免费使用。</strong>
-              这是官方公告中明确说明的——「available for free while in beta in Browser Run」。
-            </p>
-          </div>
-        </details>
-
-        <details class="faq-item reveal">
-          <summary>「Kitesurf」这个名字有什么含义？</summary>
-          <div class="faq-body">
-            <p>
-              Kitesurf（风筝冲浪）是一项依靠风筝牵引、以最少装备在水面上高速滑行的运动——
-              这恰好呼应了 Kitesurf 的设计理念：<strong>用最轻的装备，获得最大的推进力</strong>。
-              没有引擎，没有重量，只有必要的东西。
-            </p>
-          </div>
-        </details>
-      </div>
-    </div>
-  </section>
-
-  <!-- ══════════ FINAL CTA ══════════ -->
-  <section class="cta-section">
-    <div class="container">
-      <div class="final-cta reveal">
-        <div class="kicker">开始你的第一次飞行</div>
-        <h2>无需写一行代码，直接在 Playground 里试试</h2>
-        <p>
-          在公开的 Kitesurf Playground 中输入任意 URL，即可实时查看渲染效果并与页面交互——
-          零配置、零成本、零风险。
-        </p>
-        <div class="hero-actions" style="margin-bottom:0;">
-          <a class="cta cta-lg" href="https://developers.cloudflare.com/browser-run/kitesurf/" target="_blank" rel="noopener">
-            阅读官方文档
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M17 7H7m10 0v10"/></svg>
-          </a>
-          <a class="btn-ghost cta-lg" href="https://blog.cloudflare.com/kitesurf/" target="_blank" rel="noopener">深入技术博客</a>
+        <div class="footer-bottom">
+          <div>非官方介绍页面 · 内容整理自 Kitesurf 官方仓库、Cloudflare 官方博客与开发者文档</div>
+          <div>Kitesurf、Cloudflare、Workers 为 Cloudflare, Inc. 的商标</div>
         </div>
       </div>
-    </div>
-  </section>
-</main>
+    </footer>
 
-<!-- ══════════ FOOTER ══════════ -->
-<footer>
-  <div class="container">
-    <div class="footer-top">
-      <div class="footer-brand">
-        <div class="logo">
-          <div class="logo-mark">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21c3-3 6-3 9 0M12 21 21 3 3 9l9 12Z"/></svg>
-          </div>
-          <span>Kitesurf</span>
-        </div>
-        <p>
-          为 AI 智能体而生的浏览器。完全运行在 Cloudflare Workers 之上，
-          无状态、可高度扩展。
-        </p>
-      </div>
+    <button class="back-to-top" id="backToTop" aria-label="返回顶部">
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M12 19V5M5 12l7-7 7 7" />
+      </svg>
+    </button>
 
-      <div class="footer-cols">
-        <div class="footer-col">
-          <h4>原始资料</h4>
-          <a href="https://blog.cloudflare.com/kitesurf/" target="_blank" rel="noopener">Cloudflare 官方博客</a>
-          <a href="https://developers.cloudflare.com/browser-run/kitesurf/" target="_blank" rel="noopener">Kitesurf 开发者文档</a>
-          <a href="https://developers.cloudflare.com/browser-run/" target="_blank" rel="noopener">Browser Run 文档</a>
-        </div>
-        <div class="footer-col">
-          <h4>技术组件</h4>
-          <a href="https://github.com/DioxusLabs/blitz" target="_blank" rel="noopener">Blitz 渲染引擎</a>
-          <a href="https://github.com/boa-dev/boa" target="_blank" rel="noopener">Boa JS 引擎</a>
-          <a href="https://web-platform-tests.org/" target="_blank" rel="noopener">Web Platform Tests</a>
-        </div>
-        <div class="footer-col">
-          <h4>本页导航</h4>
-          <a href="#architecture">架构剖析</a>
-          <a href="#compare">性能对比</a>
-          <a href="#docs">代码示例</a>
-        </div>
-      </div>
-    </div>
-
-    <div class="footer-bottom">
-      <div>中文介绍页面 · 内容整理自 Cloudflare 官方博客与开发者文档 · <strong>非官方翻译版本</strong></div>
-      <div>Kitesurf、Cloudflare、Workers 为 Cloudflare, Inc. 的商标</div>
-    </div>
-  </div>
-</footer>
-
-<button class="back-to-top" id="backToTop" aria-label="返回顶部">
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
-</button>
-
-<script src="script.js"></script>
-</body>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
 </html>
