@@ -6,7 +6,6 @@ on:
   workflow_dispatch:
 
 permissions:
-  actions: read
   contents: read
   pages: write
   id-token: write
@@ -43,33 +42,6 @@ jobs:
 
       - name: Test
         run: pnpm test
-
-      - name: Wait for legacy Pages build
-        if: github.event_name == 'push'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          for attempt in $(seq 1 48); do
-            line=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs?branch=main&per_page=30" \
-              --jq ".workflow_runs[] | select(.name == \"pages build and deployment\" and .head_sha == \"${GITHUB_SHA}\") | [.status, .conclusion] | @tsv" | head -n 1)
-            if [ -n "$line" ]; then
-              status=${line%%$'\t'*}
-              conclusion=${line#*$'\t'}
-              if [ "$status" = "completed" ]; then
-                echo "Legacy Pages build completed (${conclusion:-unknown})."
-                exit 0
-              fi
-              echo "Waiting for legacy Pages build (${status})..."
-            elif [ "$attempt" -ge 6 ]; then
-              echo "No legacy Pages build found; deploying directly."
-              exit 0
-            else
-              echo "Looking for legacy Pages build..."
-            fi
-            sleep 5
-          done
-          echo "Timed out waiting for the legacy Pages build." >&2
-          exit 1
 
       - name: Build
         run: pnpm build
